@@ -4,6 +4,10 @@ SpendWise is an open-source Android personal finance tracker built as a portfoli
 
 The app uses local storage as the source of truth and ships with demo finance data so it can run without a backend.
 
+## Project Status
+
+The seven planned implementation phases are complete. SpendWise is a working portfolio sample with offline data, CRUD flows, reports, recurring reminders, persisted settings, tests, CI, and learning documentation. Planned extensions are listed in the roadmap rather than presented as existing features.
+
 ## Feature Overview
 
 - Dashboard with monthly balance, income, expenses, remaining budget, recent transactions, and category analytics
@@ -48,6 +52,23 @@ SpendWise includes these top-level and detail experiences:
 - About
 
 Screenshots are tracked in [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Testing](docs/TESTING.md)
+- [Data model](docs/DATA_MODEL.md)
+- [Fake API simulation](docs/API_SIMULATION.md)
+- [Learning notes](docs/LEARNING_NOTES.md)
+- [Interview notes](docs/INTERVIEW_NOTES.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Phase 1 summary](docs/PHASE_1_SUMMARY.md)
+- [Phase 2 summary](docs/PHASE_2_SUMMARY.md)
+- [Phase 3 summary](docs/PHASE_3_SUMMARY.md)
+- [Phase 4 summary](docs/PHASE_4_SUMMARY.md)
+- [Phase 5 summary](docs/PHASE_5_SUMMARY.md)
+- [Phase 6 summary](docs/PHASE_6_SUMMARY.md)
+- [Phase 7 summary](docs/PHASE_7_SUMMARY.md)
 
 ## Architecture Overview
 

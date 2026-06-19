@@ -30,6 +30,34 @@ di/*
   Hilt modules
 ```
 
+## UI Layer
+
+Feature packages contain Compose screens and reusable UI models. Route-level composables obtain Hilt ViewModels, collect state with `collectAsStateWithLifecycle`, and pass values and event callbacks to mostly stateless content composables.
+
+Shared Material 3 components live in `core/designsystem`. They include finance cards, fields, filters, navigation bars, loading/empty/error states, and confirmation dialogs.
+
+## ViewModel Layer
+
+Each feature ViewModel coordinates screen state and user events. Mutable flows and effect channels stay private; the public API is immutable `StateFlow` plus event functions such as `saveTransaction`, `selectCurrency`, or `deleteBudget`.
+
+ViewModels use `viewModelScope` for coroutine work and combine repository-backed flows into screen-specific state. They format only presentation-specific data and delegate validation or financial rules to validators and use cases.
+
+## Domain And Use Case Layer
+
+`domain/model` contains framework-independent business models. `domain/repository` defines contracts, and `domain/usecase` exposes focused operations such as observing transactions, calculating budget progress, generating monthly reports, or updating settings.
+
+Simple pass-through use cases make dependencies explicit at the feature boundary. Calculation use cases hold reusable business rules that can be tested without Android framework classes.
+
+## Repository Layer
+
+Repository implementations in `data/repository` coordinate fake remote responses, Room DAOs, demo seeding, and aggregation. Feature code depends on domain interfaces rather than concrete DAOs or API classes.
+
+Read operations generally return Room-backed `Flow`. Refresh operations fetch fake API DTOs, map them, and write them to Room. CRUD operations keep persistence details behind the repository contract.
+
+## Data Layer
+
+Room stores transactions, categories, accounts, budgets, and recurring transactions. DataStore Preferences stores app settings. `FakeFinanceApiService` simulates remote calls, and mapper functions keep DTOs, entities, and domain models separate.
+
 ## Data Flow
 
 ```text
@@ -84,6 +112,10 @@ Examples:
 - `AddTransactionEffect.NavigateBack`
 - `SettingsEffect.ShowSnackbar`
 - `RecurringEffect.ShowSnackbar`
+
+## Loading, Empty, And Error States
+
+Feature UI state models carry loading, refreshing, empty-data, and error information. Shared `LoadingState`, `EmptyState`, and `ErrorState` composables render consistent feedback. ViewModels use flow `catch` blocks and `runCatching` around suspend operations to convert failures into state or one-time snackbar effects.
 
 ## Offline-First Approach
 

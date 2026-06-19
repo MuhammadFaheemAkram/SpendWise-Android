@@ -5,7 +5,7 @@ Thanks for your interest in SpendWise. This project is a portfolio-quality Andro
 ## Getting Started
 
 1. Fork the repository.
-2. Create a branch from `main`.
+2. Create a branch from the repository's default branch.
 3. Open the project in Android Studio and let Gradle sync.
 4. Run the app on an emulator or device.
 5. Make a focused change with tests where practical.
@@ -33,7 +33,7 @@ Thanks for your interest in SpendWise. This project is a portfolio-quality Andro
 
 Before opening a pull request:
 
-- Rebase or merge the latest `main`.
+- Rebase or merge the latest default branch.
 - Run unit tests and any relevant instrumentation tests.
 - Update docs when behavior, architecture, or commands change.
 - Keep the PR focused on one feature, fix, or cleanup.

@@ -2,6 +2,14 @@
 
 SpendWise keeps tests close to the behavior they protect. The suite favors small deterministic tests with fake repositories and in-memory Room databases.
 
+## Current Setup
+
+- JUnit 4 for local unit tests
+- `kotlinx-coroutines-test` for suspend and Flow-related tests
+- AndroidX Test and an in-memory Room database for DAO tests
+- Compose UI test APIs for stateless screen content and validation behavior
+- Fake repository implementations for use case tests
+
 ## Unit Tests
 
 Unit tests live in `app/src/test`.
@@ -23,7 +31,11 @@ Run:
 
 ## ViewModel Tests
 
-The current suite focuses on use cases and stateless validation logic. ViewModels are structured for future tests through constructor-injected dependencies, fake repositories, immutable UI state, and one-time effect flows.
+There are no dedicated ViewModel test classes yet. The current suite focuses on use cases, aggregation, repositories, and stateless validation logic. ViewModels are structured for future tests through constructor-injected dependencies, fake repositories, immutable UI state, and one-time effect flows.
+
+## Repository And Use Case Tests
+
+Local tests cover transaction filtering and sorting, dashboard aggregation, category/account CRUD delegation, account balance, budget progress, report use cases, settings updates, and demo-data reset behavior.
 
 ## Flow Tests
 
@@ -56,6 +68,15 @@ Covered areas include:
 
 - Add transaction form validation
 - Settings screen dark mode toggle rendering
+
+## Recommended Next Tests
+
+- ViewModel state transition and effect tests
+- Dashboard, transactions, budgets, and reports Compose tests
+- DataStore repository instrumentation tests
+- Fake API success/error tests
+- WorkManager scheduling tests
+- Flow emission tests using Turbine if that dependency is introduced
 
 ## Full Local Verification
 
