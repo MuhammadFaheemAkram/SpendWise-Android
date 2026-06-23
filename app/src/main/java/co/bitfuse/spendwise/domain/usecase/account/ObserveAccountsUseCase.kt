@@ -1,0 +1,12 @@
+package co.bitfuse.spendwise.domain.usecase.account
+
+import co.bitfuse.spendwise.domain.model.Account
+import co.bitfuse.spendwise.domain.repository.AccountRepository
+import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+
+class ObserveAccountsUseCase @Inject constructor(
+    private val accountRepository: AccountRepository,
+) {
+    operator fun invoke(): Flow<List<Account>> = accountRepository.observeAccounts()
+}

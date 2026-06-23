@@ -93,7 +93,7 @@ More detail is available in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Package Structure
 
 ```text
-com.example.spendwise/
+co.bitfuse.spendwise/
   SpendWiseApp.kt
   MainActivity.kt
   core/

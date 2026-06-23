@@ -43,7 +43,7 @@ Repository and use-case APIs expose `Flow` where state changes over time. Tests 
 
 ## Room Tests
 
-Room DAO tests live in `app/src/androidTest/java/com/example/spendwise/core/database/dao`.
+Room DAO tests live in `app/src/androidTest/java/co/bitfuse/spendwise/core/database/dao`.
 
 They use an in-memory `SpendWiseDatabase` and cover:
 
