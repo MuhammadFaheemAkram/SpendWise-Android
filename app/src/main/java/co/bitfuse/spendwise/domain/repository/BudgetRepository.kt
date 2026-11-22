@@ -10,5 +10,6 @@ interface BudgetRepository {
     suspend fun addBudget(budget: Budget)
     suspend fun updateBudget(budget: Budget)
     suspend fun deleteBudget(id: String)
-    suspend fun refreshBudgets()
+    /** Phase 8B: budgets are downloaded one month at a time ("2026-11"). */
+    suspend fun refreshBudgets(month: String)
 }

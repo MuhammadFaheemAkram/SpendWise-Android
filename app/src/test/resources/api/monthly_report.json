@@ -1,0 +1,57 @@
+{
+    "month": "2026-11",
+    "timeZone": "UTC",
+    "currency": "USD",
+    "totalIncome": "6200.00",
+    "totalExpense": "1324.20",
+    "netBalance": "4875.80",
+    "transactionCount": 5,
+    "spendingByCategory": [
+        {
+            "categoryId": "788a0d83-d85a-4bbd-a9d3-a559ee23d0a9",
+            "categoryName": "Bills",
+            "colorHex": "#C53030",
+            "amount": "1200.00",
+            "percentage": 0.9062,
+            "transactionCount": 1
+        },
+        {
+            "categoryId": "47b60917-59bc-4384-a73c-207b59c847d6",
+            "categoryName": "Food",
+            "colorHex": "#2F855A",
+            "amount": "84.20",
+            "percentage": 0.0636,
+            "transactionCount": 1
+        },
+        {
+            "categoryId": "c4da4f51-9a27-4d9d-a55f-cf88dc0df1c3",
+            "categoryName": "Transport",
+            "colorHex": "#2B6CB0",
+            "amount": "40.00",
+            "percentage": 0.0302,
+            "transactionCount": 1
+        }
+    ],
+    "topSpendingCategory": {
+        "categoryId": "788a0d83-d85a-4bbd-a9d3-a559ee23d0a9",
+        "categoryName": "Bills",
+        "colorHex": "#C53030",
+        "amount": "1200.00",
+        "percentage": 0.9062,
+        "transactionCount": 1
+    },
+    "highestTransaction": {
+        "id": "cabce452-24cf-4c04-8957-a0bc71fe235f",
+        "title": "Monthly salary",
+        "amount": "5200.00",
+        "type": "INCOME",
+        "categoryId": "3d33c69a-3de3-4858-9466-53c835d977dc",
+        "accountId": "aa472569-53bf-428a-b3ba-288dc68d5988",
+        "currency": "USD",
+        "occurredAt": "2026-11-01T12:00:00Z",
+        "note": "Demo payroll deposit",
+        "recurringTransactionId": null,
+        "createdAt": "2026-11-22T13:56:04.369740Z",
+        "updatedAt": "2026-11-22T13:56:04.369740Z"
+    }
+}

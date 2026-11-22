@@ -1,0 +1,38 @@
+[
+    {
+        "id": "aa472569-53bf-428a-b3ba-288dc68d5988",
+        "name": "Bank",
+        "type": "BANK",
+        "openingBalance": "3700.00",
+        "income": "6200.00",
+        "expenses": "1200.00",
+        "balance": "8700.00",
+        "currency": "USD",
+        "createdAt": "2026-11-17T10:11:03.284693Z",
+        "updatedAt": "2026-11-17T10:11:03.284693Z"
+    },
+    {
+        "id": "c986932d-9f81-4b3f-819b-3a786c066ec1",
+        "name": "Cash",
+        "type": "CASH",
+        "openingBalance": "280.00",
+        "income": "0.00",
+        "expenses": "84.20",
+        "balance": "195.80",
+        "currency": "USD",
+        "createdAt": "2026-11-17T10:11:03.284693Z",
+        "updatedAt": "2026-11-17T10:11:03.284693Z"
+    },
+    {
+        "id": "b34448f5-af10-4a57-a6eb-e103c0ac6d8f",
+        "name": "Wallet",
+        "type": "WALLET",
+        "openingBalance": "300.00",
+        "income": "0.00",
+        "expenses": "40.00",
+        "balance": "260.00",
+        "currency": "USD",
+        "createdAt": "2026-11-17T10:11:03.284693Z",
+        "updatedAt": "2026-11-17T10:11:03.284693Z"
+    }
+]

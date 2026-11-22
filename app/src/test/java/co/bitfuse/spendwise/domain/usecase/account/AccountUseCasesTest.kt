@@ -63,5 +63,7 @@ class AccountUseCasesTest {
         }
 
         override suspend fun refreshAccounts() = Unit
+
+        override fun observeAccountBalances() = kotlinx.coroutines.flow.flowOf(emptyList<co.bitfuse.spendwise.domain.model.AccountBalance>())
     }
 }

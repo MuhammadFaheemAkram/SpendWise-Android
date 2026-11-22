@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import co.bitfuse.spendwise.core.database.entity.BudgetEntity
 import kotlinx.coroutines.flow.Flow
@@ -33,4 +34,17 @@ interface BudgetDao {
 
     @Query("DELETE FROM budgets")
     suspend fun deleteAll()
+
+    @Query("DELETE FROM budgets WHERE month = :month")
+    suspend fun deleteForMonth(month: String)
+
+    /**
+     * Phase 8B: budgets are downloaded ONE MONTH at a time (GET /budgets?month=),
+     * so a refresh replaces only that month's rows, in one transaction.
+     */
+    @Transaction
+    suspend fun replaceForMonth(month: String, budgets: List<BudgetEntity>) {
+        deleteForMonth(month)
+        insertBudgets(budgets)
+    }
 }

@@ -9,4 +9,7 @@ interface ReportRepository {
     fun observeMonthlyReport(month: String): Flow<MonthlyReport>
     fun observeSpendingByCategory(month: String): Flow<List<CategorySpending>>
     fun observeIncomeVsExpense(month: String): Flow<Pair<Money, Money>>
+
+    /** Phase 8B: ask the server for this month's report (it does the maths). */
+    suspend fun refreshMonthlyReport(month: String)
 }

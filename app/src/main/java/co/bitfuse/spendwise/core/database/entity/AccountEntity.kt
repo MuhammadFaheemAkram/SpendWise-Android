@@ -13,4 +13,9 @@ data class AccountEntity(
     val type: String,
     val balanceAmount: BigDecimal,
     val currency: String,
+    // Phase 8B: the server's live totals for this account (a snapshot,
+    // refreshed with the accounts). Before, the phone summed every transaction.
+    val incomeAmount: BigDecimal = BigDecimal.ZERO,
+    val expensesAmount: BigDecimal = BigDecimal.ZERO,
+    val currentBalance: BigDecimal = BigDecimal.ZERO,
 )

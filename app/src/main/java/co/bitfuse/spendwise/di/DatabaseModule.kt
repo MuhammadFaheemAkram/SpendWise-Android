@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import co.bitfuse.spendwise.core.database.SpendWiseDatabase
 import co.bitfuse.spendwise.core.database.dao.AccountDao
+import co.bitfuse.spendwise.core.database.dao.ApiSnapshotDao
 import co.bitfuse.spendwise.core.database.dao.BudgetDao
 import co.bitfuse.spendwise.core.database.dao.CategoryDao
 import co.bitfuse.spendwise.core.database.dao.RecurringTransactionDao
@@ -53,4 +54,8 @@ object DatabaseModule {
     @Provides
     fun provideRecurringTransactionDao(database: SpendWiseDatabase): RecurringTransactionDao =
         database.recurringTransactionDao()
+
+    @Provides
+    fun provideApiSnapshotDao(database: SpendWiseDatabase): ApiSnapshotDao =
+        database.apiSnapshotDao()
 }

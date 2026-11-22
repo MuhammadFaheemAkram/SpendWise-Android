@@ -6,7 +6,8 @@ import javax.inject.Inject
 class RefreshBudgetsUseCase @Inject constructor(
     private val budgetRepository: BudgetRepository,
 ) {
-    suspend operator fun invoke() {
-        budgetRepository.refreshBudgets()
+    /** `month` = "2026-11" (Phase 8B: budgets are downloaded per month). */
+    suspend operator fun invoke(month: String) {
+        budgetRepository.refreshBudgets(month)
     }
 }

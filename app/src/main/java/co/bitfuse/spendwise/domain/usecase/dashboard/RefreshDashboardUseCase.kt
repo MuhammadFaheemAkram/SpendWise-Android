@@ -6,7 +6,7 @@ import javax.inject.Inject
 class RefreshDashboardUseCase @Inject constructor(
     private val dashboardRepository: DashboardRepository,
 ) {
-    suspend operator fun invoke() {
-        dashboardRepository.refreshDashboard()
+    suspend operator fun invoke(month: String) {
+        dashboardRepository.refreshDashboard(month)
     }
 }

@@ -2,9 +2,7 @@ package co.bitfuse.spendwise.feature.reports
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.bitfuse.spendwise.domain.usecase.category.RefreshCategoriesUseCase
 import co.bitfuse.spendwise.domain.usecase.report.GenerateMonthlyReportUseCase
-import co.bitfuse.spendwise.domain.usecase.transaction.RefreshTransactionsUseCase
 import co.bitfuse.spendwise.feature.dashboard.format
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.text.SimpleDateFormat
@@ -23,12 +21,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import co.bitfuse.spendwise.domain.model.shareOf
+import co.bitfuse.spendwise.domain.usecase.report.RefreshMonthlyReportUseCase
+import co.bitfuse.spendwise.domain.usecase.sync.ObserveDataChangesUseCase
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 
 @HiltViewModel
 class ReportsViewModel @Inject constructor(
     private val generateMonthlyReportUseCase: GenerateMonthlyReportUseCase,
-    private val refreshTransactionsUseCase: RefreshTransactionsUseCase,
-    private val refreshCategoriesUseCase: RefreshCategoriesUseCase,
+    private val refreshMonthlyReportUseCase: RefreshMonthlyReportUseCase,
+    private val observeDataChangesUseCase: ObserveDataChangesUseCase,
 ) : ViewModel() {
     private val selectedMonth = MutableStateFlow(currentMonthKey())
     private val effectChannel = Channel<ReportsEffect>(Channel.BUFFERED)
@@ -71,7 +73,11 @@ class ReportsViewModel @Inject constructor(
     val effects = effectChannel.receiveAsFlow()
 
     init {
-        refreshData()
+        // Phase 8B: refresh when the month or the user's data changes (see DashboardViewModel).
+        viewModelScope.launch {
+            combine(selectedMonth, observeDataChangesUseCase()) { month, _ -> month }
+                .collectLatest { month -> runCatching { refreshMonthlyReportUseCase(month) } }
+        }
     }
 
     fun selectPreviousMonth() {
@@ -88,14 +94,6 @@ class ReportsViewModel @Inject constructor(
         }
     }
 
-    private fun refreshData() {
-        viewModelScope.launch {
-            runCatching {
-                refreshCategoriesUseCase()
-                refreshTransactionsUseCase()
-            }
-        }
-    }
 }
 
 private fun currentMonthKey(): String =

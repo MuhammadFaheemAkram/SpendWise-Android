@@ -30,7 +30,7 @@ class InMemorySettingsRepository @Inject constructor() : SettingsRepository {
         settings.update { it.copy(monthlyBudgetStartDay = day.coerceIn(1, 28)) }
     }
 
-    override suspend fun markDemoDataInitialized(initialized: Boolean) {
-        settings.update { it.copy(demoDataInitialized = initialized, isFirstLaunch = false) }
+    override suspend fun refreshSettings() {
+        // In memory: nothing to download.
     }
 }

@@ -74,12 +74,7 @@ class SettingsUseCasesTest {
             settings.value = settings.value.copy(monthlyBudgetStartDay = day.coerceIn(1, 28))
         }
 
-        override suspend fun markDemoDataInitialized(initialized: Boolean) {
-            settings.value = settings.value.copy(
-                demoDataInitialized = initialized,
-                isFirstLaunch = false,
-            )
-        }
+        override suspend fun refreshSettings() = Unit
     }
 
 }

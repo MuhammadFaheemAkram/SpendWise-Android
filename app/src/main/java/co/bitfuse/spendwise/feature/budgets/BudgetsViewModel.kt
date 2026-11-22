@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import co.bitfuse.spendwise.domain.model.Budget
 import co.bitfuse.spendwise.domain.model.Category
 import co.bitfuse.spendwise.domain.model.Money
-import co.bitfuse.spendwise.domain.model.Transaction
 import co.bitfuse.spendwise.domain.model.TransactionType
 import co.bitfuse.spendwise.domain.usecase.budget.AddBudgetUseCase
 import co.bitfuse.spendwise.domain.usecase.budget.CalculateBudgetProgressUseCase
@@ -15,8 +14,6 @@ import co.bitfuse.spendwise.domain.usecase.budget.RefreshBudgetsUseCase
 import co.bitfuse.spendwise.domain.usecase.budget.UpdateBudgetUseCase
 import co.bitfuse.spendwise.domain.usecase.category.ObserveCategoriesUseCase
 import co.bitfuse.spendwise.domain.usecase.category.RefreshCategoriesUseCase
-import co.bitfuse.spendwise.domain.usecase.transaction.ObserveTransactionsUseCase
-import co.bitfuse.spendwise.domain.usecase.transaction.RefreshTransactionsUseCase
 import co.bitfuse.spendwise.feature.dashboard.format
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.text.SimpleDateFormat
@@ -36,19 +33,20 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import co.bitfuse.spendwise.domain.model.toAmountOrNull
+import co.bitfuse.spendwise.domain.usecase.sync.ObserveDataChangesUseCase
+import kotlinx.coroutines.flow.collectLatest
 
 @HiltViewModel
 class BudgetsViewModel @Inject constructor(
     private val observeBudgetsUseCase: ObserveBudgetsUseCase,
     private val observeCategoriesUseCase: ObserveCategoriesUseCase,
-    private val observeTransactionsUseCase: ObserveTransactionsUseCase,
     private val refreshBudgetsUseCase: RefreshBudgetsUseCase,
     private val refreshCategoriesUseCase: RefreshCategoriesUseCase,
-    private val refreshTransactionsUseCase: RefreshTransactionsUseCase,
     private val addBudgetUseCase: AddBudgetUseCase,
     private val updateBudgetUseCase: UpdateBudgetUseCase,
     private val deleteBudgetUseCase: DeleteBudgetUseCase,
     private val calculateBudgetProgressUseCase: CalculateBudgetProgressUseCase,
+    private val observeDataChangesUseCase: ObserveDataChangesUseCase,
 ) : ViewModel() {
     private val selectedMonth = MutableStateFlow(currentMonthKey())
     private val formState = MutableStateFlow(BudgetFormUiState())
@@ -62,7 +60,6 @@ class BudgetsViewModel @Inject constructor(
         selectedMonth,
         budgetsForMonth,
         observeCategoriesUseCase(),
-        observeTransactionsUseCase(),
         formState,
         errorMessage,
     ) { values ->
@@ -71,15 +68,12 @@ class BudgetsViewModel @Inject constructor(
         val budgets = values[1] as List<Budget>
         @Suppress("UNCHECKED_CAST")
         val categories = values[2] as List<Category>
-        @Suppress("UNCHECKED_CAST")
-        val transactions = values[3] as List<Transaction>
-        val form = values[4] as BudgetFormUiState
-        val error = values[5] as String?
+        val form = values[3] as BudgetFormUiState
+        val error = values[4] as String?
+        // Phase 8B: `spent` comes from the server; no transactions needed here.
         val progressItems = calculateBudgetProgressUseCase(
             budgets = budgets,
             categories = categories,
-            transactions = transactions,
-            month = month,
         ).map {
             BudgetProgressUiModel(
                 id = it.budget.id,
@@ -215,13 +209,19 @@ class BudgetsViewModel @Inject constructor(
 
     private fun refreshData() {
         viewModelScope.launch {
-            runCatching {
-                refreshCategoriesUseCase()
-                refreshTransactionsUseCase()
-                refreshBudgetsUseCase()
-            }.onFailure { throwable ->
-                errorMessage.update { throwable.message ?: "Unable to refresh budgets." }
-            }
+            runCatching { refreshCategoriesUseCase() }
+        }
+        // Phase 8B: budgets (with the server's live `spent`) are downloaded per
+        // month: again when the month changes or the user's data changes.
+        viewModelScope.launch {
+            combine(selectedMonth, observeDataChangesUseCase()) { month, _ -> month }
+                .collectLatest { month ->
+                    runCatching { refreshBudgetsUseCase(month) }
+                        .onSuccess { errorMessage.update { null } }
+                        .onFailure { throwable ->
+                            errorMessage.update { throwable.message ?: "Unable to refresh budgets." }
+                        }
+                }
         }
     }
 }

@@ -6,13 +6,9 @@ import co.bitfuse.spendwise.domain.model.Account
 import co.bitfuse.spendwise.domain.model.AccountType
 import co.bitfuse.spendwise.domain.model.Money
 import co.bitfuse.spendwise.domain.usecase.account.AddAccountUseCase
-import co.bitfuse.spendwise.domain.usecase.account.CalculateAccountBalanceUseCase
 import co.bitfuse.spendwise.domain.usecase.account.DeleteAccountUseCase
-import co.bitfuse.spendwise.domain.usecase.account.ObserveAccountsUseCase
 import co.bitfuse.spendwise.domain.usecase.account.RefreshAccountsUseCase
 import co.bitfuse.spendwise.domain.usecase.account.UpdateAccountUseCase
-import co.bitfuse.spendwise.domain.usecase.transaction.ObserveTransactionsUseCase
-import co.bitfuse.spendwise.domain.usecase.transaction.RefreshTransactionsUseCase
 import co.bitfuse.spendwise.feature.addtransaction.toPlainAmountText
 import co.bitfuse.spendwise.feature.dashboard.format
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,29 +24,29 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import co.bitfuse.spendwise.domain.model.toAmountOrNull
+import co.bitfuse.spendwise.domain.usecase.account.ObserveAccountBalancesUseCase
+import co.bitfuse.spendwise.domain.usecase.sync.ObserveDataChangesUseCase
+import kotlinx.coroutines.flow.collectLatest
 
 @HiltViewModel
 class AccountsViewModel @Inject constructor(
-    observeAccountsUseCase: ObserveAccountsUseCase,
-    observeTransactionsUseCase: ObserveTransactionsUseCase,
+    observeAccountBalancesUseCase: ObserveAccountBalancesUseCase,
     private val refreshAccountsUseCase: RefreshAccountsUseCase,
-    private val refreshTransactionsUseCase: RefreshTransactionsUseCase,
+    private val observeDataChangesUseCase: ObserveDataChangesUseCase,
     private val addAccountUseCase: AddAccountUseCase,
     private val updateAccountUseCase: UpdateAccountUseCase,
     private val deleteAccountUseCase: DeleteAccountUseCase,
-    private val calculateAccountBalanceUseCase: CalculateAccountBalanceUseCase,
 ) : ViewModel() {
     private val formState = MutableStateFlow(AccountFormUiState())
     private val errorMessage = MutableStateFlow<String?>(null)
     private val effectChannel = Channel<AccountsEffect>(Channel.BUFFERED)
 
     val uiState = combine(
-        observeAccountsUseCase(),
-        observeTransactionsUseCase(),
+        // Phase 8B: balances are the SERVER's (one SQL query), cached with the accounts.
+        observeAccountBalancesUseCase(),
         formState,
         errorMessage,
-    ) { accounts, transactions, form, error ->
-        val balances = calculateAccountBalanceUseCase(accounts, transactions)
+    ) { balances, form, error ->
         AccountsUiState(
             isLoading = false,
             accounts = balances.map {
@@ -165,12 +161,15 @@ class AccountsViewModel @Inject constructor(
     }
 
     private fun refreshData() {
+        // Phase 8B: balances change when transactions change, so download the
+        // accounts again whenever the user's data changes (and once at start).
         viewModelScope.launch {
-            runCatching {
-                refreshAccountsUseCase()
-                refreshTransactionsUseCase()
-            }.onFailure { throwable ->
-                errorMessage.update { throwable.message ?: "Unable to refresh accounts." }
+            observeDataChangesUseCase().collectLatest {
+                runCatching { refreshAccountsUseCase() }
+                    .onSuccess { errorMessage.update { null } }
+                    .onFailure { throwable ->
+                        errorMessage.update { throwable.message ?: "Unable to refresh accounts." }
+                    }
             }
         }
     }

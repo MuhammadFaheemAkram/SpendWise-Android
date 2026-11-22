@@ -98,5 +98,7 @@ class ReportUseCasesTest {
 
         override fun observeIncomeVsExpense(month: String): Flow<Pair<Money, Money>> =
             MutableStateFlow(income to expense)
+
+        override suspend fun refreshMonthlyReport(month: String) = Unit
     }
 }

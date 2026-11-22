@@ -1,0 +1,54 @@
+[
+    {
+        "id": "c0d8dc4c-85db-4ddc-918a-55737cf96c0e",
+        "categoryId": "788a0d83-d85a-4bbd-a9d3-a559ee23d0a9",
+        "month": "2026-11",
+        "limitAmount": "1450.00",
+        "currency": "USD",
+        "spent": "1200.00",
+        "remaining": "250.00",
+        "progress": 0.8276,
+        "isOverBudget": false,
+        "createdAt": "2026-11-22T15:54:15.781780Z",
+        "updatedAt": "2026-11-22T15:54:15.781780Z"
+    },
+    {
+        "id": "3a015397-bea0-4827-aec4-16266cd96d01",
+        "categoryId": "c4da4f51-9a27-4d9d-a55f-cf88dc0df1c3",
+        "month": "2026-11",
+        "limitAmount": "220.00",
+        "currency": "USD",
+        "spent": "40.00",
+        "remaining": "180.00",
+        "progress": 0.1818,
+        "isOverBudget": false,
+        "createdAt": "2026-11-22T15:54:15.781780Z",
+        "updatedAt": "2026-11-22T15:54:15.781780Z"
+    },
+    {
+        "id": "3f176cb1-c67b-473c-9a82-5cbc58e5af04",
+        "categoryId": "47b60917-59bc-4384-a73c-207b59c847d6",
+        "month": "2026-11",
+        "limitAmount": "600.00",
+        "currency": "USD",
+        "spent": "84.20",
+        "remaining": "515.80",
+        "progress": 0.1403,
+        "isOverBudget": false,
+        "createdAt": "2026-11-22T15:54:15.781780Z",
+        "updatedAt": "2026-11-22T15:54:15.781780Z"
+    },
+    {
+        "id": "2b1b8f53-ccd6-4ddf-b0fd-d0d5fb5de859",
+        "categoryId": "80e28e66-b5a7-45b2-8405-f14c0cf2d793",
+        "month": "2026-11",
+        "limitAmount": "350.00",
+        "currency": "USD",
+        "spent": "0.00",
+        "remaining": "350.00",
+        "progress": 0.0,
+        "isOverBudget": false,
+        "createdAt": "2026-11-22T15:54:15.781780Z",
+        "updatedAt": "2026-11-22T15:54:15.781780Z"
+    }
+]

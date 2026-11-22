@@ -2,6 +2,7 @@ package co.bitfuse.spendwise.di
 
 import co.bitfuse.spendwise.data.auth.AuthRepositoryImpl
 import co.bitfuse.spendwise.data.repository.AccountRepositoryImpl
+import co.bitfuse.spendwise.data.sync.DataChangesRepositoryImpl
 import co.bitfuse.spendwise.data.repository.BudgetRepositoryImpl
 import co.bitfuse.spendwise.data.repository.CategoryRepositoryImpl
 import co.bitfuse.spendwise.data.repository.DashboardRepositoryImpl
@@ -13,6 +14,7 @@ import co.bitfuse.spendwise.domain.repository.AccountRepository
 import co.bitfuse.spendwise.domain.repository.AuthRepository
 import co.bitfuse.spendwise.domain.repository.BudgetRepository
 import co.bitfuse.spendwise.domain.repository.CategoryRepository
+import co.bitfuse.spendwise.domain.repository.DataChangesRepository
 import co.bitfuse.spendwise.domain.repository.DashboardRepository
 import co.bitfuse.spendwise.domain.repository.RecurringTransactionRepository
 import co.bitfuse.spendwise.domain.repository.ReportRepository
@@ -72,4 +74,10 @@ abstract class RepositoryModule {
     abstract fun bindSettingsRepository(
         implementation: DataStoreSettingsRepository,
     ): SettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDataChangesRepository(
+        implementation: DataChangesRepositoryImpl,
+    ): DataChangesRepository
 }

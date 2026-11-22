@@ -6,6 +6,7 @@ import co.bitfuse.spendwise.core.network.apiCall
 import co.bitfuse.spendwise.data.mapper.toDomain
 import co.bitfuse.spendwise.data.mapper.toEntity
 import co.bitfuse.spendwise.data.mapper.toRequest
+import co.bitfuse.spendwise.data.sync.DataChangesRepositoryImpl
 import co.bitfuse.spendwise.data.transaction.TransactionDto
 import co.bitfuse.spendwise.domain.model.Transaction
 import co.bitfuse.spendwise.domain.model.TransactionType
@@ -20,6 +21,7 @@ class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
     private val api: SpendWiseApi,
     private val json: Json,
+    private val dataChanges: DataChangesRepositoryImpl,
 ) : TransactionRepository {
     override fun observeTransactions(): Flow<List<Transaction>> =
         transactionDao.observeTransactions().map { entities -> entities.map { it.toDomain() } }
@@ -42,23 +44,27 @@ class TransactionRepositoryImpl @Inject constructor(
         // answer (with its id) is what goes into the cache.
         val created = apiCall(json) { api.createTransaction(transaction.toRequest()) }
         transactionDao.insertTransaction(created.toEntity())
+        dataChanges.markChanged() // dashboard, budgets, reports, balances must re-ask the server
     }
 
     override suspend fun updateTransaction(transaction: Transaction) {
         val updated = apiCall(json) { api.updateTransaction(transaction.id, transaction.toRequest()) }
         transactionDao.insertTransaction(updated.toEntity())
+        dataChanges.markChanged()
     }
 
     override suspend fun deleteTransaction(id: String) {
         apiCall(json) { api.deleteTransaction(id) }
         transactionDao.deleteTransactionById(id)
+        dataChanges.markChanged()
     }
 
     /**
      * Download EVERY transaction, page by page (the API returns at most 100
-     * per request), then replace the cache. The phone still calculates
-     * dashboard totals from this cache in Phase 8A, so it needs all of them;
-     * Phase 8B moves those totals to the server.
+     * per request), then replace the cache. Since Phase 8B the totals come
+     * from the server; the full cache is still what the Transactions screen
+     * filters, searches and sorts OFFLINE. (For very long histories, switch
+     * to the API's server-side filters and pages instead.)
      */
     override suspend fun refreshTransactions() {
         val all = mutableListOf<TransactionDto>()

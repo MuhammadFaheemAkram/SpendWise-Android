@@ -2,7 +2,6 @@ package co.bitfuse.spendwise.feature.recurring
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.bitfuse.spendwise.data.recurring.RecurringReminderScheduler
 import co.bitfuse.spendwise.domain.model.Money
 import co.bitfuse.spendwise.domain.model.RecurrenceFrequency
 import co.bitfuse.spendwise.domain.model.RecurringTransaction
@@ -48,7 +47,6 @@ class RecurringViewModel @Inject constructor(
     private val addRecurringTransactionUseCase: AddRecurringTransactionUseCase,
     private val updateRecurringTransactionUseCase: UpdateRecurringTransactionUseCase,
     private val deleteRecurringTransactionUseCase: DeleteRecurringTransactionUseCase,
-    private val scheduler: RecurringReminderScheduler,
 ) : ViewModel() {
     private val formState = MutableStateFlow(RecurringFormUiState())
     private val errorMessage = MutableStateFlow<String?>(null)
@@ -176,7 +174,6 @@ class RecurringViewModel @Inject constructor(
             )
             runCatching {
                 if (state.isEditing) updateRecurringTransactionUseCase(recurring) else addRecurringTransactionUseCase(recurring)
-                scheduler.schedule(recurring)
             }.onSuccess {
                 effectChannel.send(RecurringEffect.ShowSnackbar(if (state.isEditing) "Recurring transaction updated" else "Recurring transaction created"))
                 formState.update { RecurringFormUiState() }
@@ -207,7 +204,6 @@ class RecurringViewModel @Inject constructor(
 
             runCatching {
                 updateRecurringTransactionUseCase(recurring)
-                scheduler.schedule(recurring)
             }.onSuccess {
                 effectChannel.send(
                     RecurringEffect.ShowSnackbar(
@@ -224,7 +220,6 @@ class RecurringViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching {
                 deleteRecurringTransactionUseCase(id)
-                scheduler.cancel(id)
             }.onSuccess {
                 effectChannel.send(RecurringEffect.ShowSnackbar("Recurring transaction deleted"))
             }.onFailure { throwable ->
@@ -245,11 +240,17 @@ class RecurringViewModel @Inject constructor(
         }
     }
 
+    /**
+     * The FIRST run of a new rule: one period from today (the app's original
+     * behaviour, sent to the API as startDate). On edits the API ignores it:
+     * the server keeps the schedule (Phase 8B).
+     */
     private fun RecurrenceFrequency.nextRunDate(): Long {
         val calendar = Calendar.getInstance()
         when (this) {
             RecurrenceFrequency.WEEKLY -> calendar.add(Calendar.DAY_OF_YEAR, 7)
             RecurrenceFrequency.MONTHLY -> calendar.add(Calendar.MONTH, 1)
+            RecurrenceFrequency.YEARLY -> calendar.add(Calendar.YEAR, 1)
         }
         return calendar.timeInMillis
     }

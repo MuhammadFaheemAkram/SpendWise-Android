@@ -7,6 +7,7 @@ import co.bitfuse.spendwise.data.mapper.toCreateRequest
 import co.bitfuse.spendwise.data.mapper.toDomain
 import co.bitfuse.spendwise.data.mapper.toEntity
 import co.bitfuse.spendwise.data.mapper.toUpdateRequest
+import co.bitfuse.spendwise.data.sync.DataChangesRepositoryImpl
 import co.bitfuse.spendwise.domain.model.Category
 import co.bitfuse.spendwise.domain.model.TransactionType
 import co.bitfuse.spendwise.domain.repository.CategoryRepository
@@ -32,6 +33,7 @@ class CategoryRepositoryImpl @Inject constructor(
     private val categoryDao: CategoryDao,
     private val api: SpendWiseApi,
     private val json: Json,
+    private val dataChanges: DataChangesRepositoryImpl,
 ) : CategoryRepository {
     override fun observeCategories(): Flow<List<Category>> =
         categoryDao.observeCategories().map { entities -> entities.map { it.toDomain() } }
@@ -46,16 +48,19 @@ class CategoryRepositoryImpl @Inject constructor(
         // The id the app generated is ignored: the server creates the real one.
         val created = apiCall(json) { api.createCategory(category.toCreateRequest()) }
         categoryDao.insertCategory(created.toEntity())
+        dataChanges.markChanged()
     }
 
     override suspend fun updateCategory(category: Category) {
         val updated = apiCall(json) { api.updateCategory(category.id, category.toUpdateRequest()) }
         categoryDao.insertCategory(updated.toEntity())
+        dataChanges.markChanged() // a rename shows up in reports
     }
 
     override suspend fun deleteCategory(id: String) {
         apiCall(json) { api.deleteCategory(id) }
         categoryDao.deleteCategoryById(id)
+        dataChanges.markChanged()
     }
 
     override suspend fun refreshCategories() {

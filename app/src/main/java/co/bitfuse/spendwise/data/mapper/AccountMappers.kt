@@ -4,6 +4,7 @@ import co.bitfuse.spendwise.core.database.entity.AccountEntity
 import co.bitfuse.spendwise.data.account.AccountDto
 import co.bitfuse.spendwise.data.account.AccountRequestDto
 import co.bitfuse.spendwise.domain.model.Account
+import co.bitfuse.spendwise.domain.model.AccountBalance
 import co.bitfuse.spendwise.domain.model.AccountType
 import co.bitfuse.spendwise.domain.model.Money
 import java.math.BigDecimal
@@ -15,6 +16,17 @@ fun AccountDto.toEntity(): AccountEntity = AccountEntity(
     type = type,
     balanceAmount = BigDecimal(openingBalance),
     currency = currency,
+    incomeAmount = BigDecimal(income),
+    expensesAmount = BigDecimal(expenses),
+    currentBalance = BigDecimal(balance),
+)
+
+/** Phase 8B: the server's totals, as the Accounts screen's AccountBalance. */
+fun AccountEntity.toBalance(): AccountBalance = AccountBalance(
+    account = toDomain(),
+    calculatedBalance = Money(currentBalance, currency),
+    income = Money(incomeAmount, currency),
+    expenses = Money(expensesAmount, currency),
 )
 
 fun AccountEntity.toDomain(): Account = Account(

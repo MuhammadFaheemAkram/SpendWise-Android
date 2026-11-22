@@ -5,6 +5,4 @@ data class AppSettings(
     val darkModeEnabled: Boolean = false,
     val notificationsEnabled: Boolean = true,
     val monthlyBudgetStartDay: Int = 1,
-    val isFirstLaunch: Boolean = true,
-    val demoDataInitialized: Boolean = false,
 )

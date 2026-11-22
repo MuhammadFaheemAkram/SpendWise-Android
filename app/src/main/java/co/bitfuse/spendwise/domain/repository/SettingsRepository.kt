@@ -9,5 +9,7 @@ interface SettingsRepository {
     suspend fun updateDarkMode(enabled: Boolean)
     suspend fun updateNotifications(enabled: Boolean)
     suspend fun updateMonthlyBudgetStartDay(day: Int)
-    suspend fun markDemoDataInitialized(initialized: Boolean)
+
+    /** Phase 8B: download the server's settings (currency, budget start day, ...). */
+    suspend fun refreshSettings()
 }

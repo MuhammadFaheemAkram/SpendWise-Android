@@ -6,7 +6,7 @@ The backend's own docs explain the server side: `docs/PHASE_8A_SUMMARY.md` there
 | Step | What | Status |
 | --- | --- | --- |
 | 8A | Network layer, login/register/logout, token storage + silent refresh, error format, BigDecimal money, Room as a cache, categories + accounts + transactions on the server | ✅ Done |
-| 8B | Budgets, recurring transactions, dashboard and reports from the server, settings sync, remove the remaining local maths | Next |
+| 8B | Budgets, recurring transactions, dashboard and reports from the server, settings sync, remove the remaining local maths | ✅ Done |
 
 ## How the pieces fit
 
@@ -47,8 +47,42 @@ SpendWiseSessionGate: Loading -> spinner, LoggedOut -> AuthScreen, LoggedIn -> t
 - Add transaction 4.75 → expired token → 401 → refresh → the POST is retried → 201; dashboard 1,328.95
 - Log out → `POST /auth/logout` 204 → login screen; all Room tables empty; all 3 refresh tokens of that login revoked
 
-## Known gaps until 8B
+## Step 8B: everything calculated on the server
 
-- Budgets and recurring rules are stored only on the phone (wiped at login/logout); "Budget left" is therefore negative.
-- Dashboard and reports are still calculated on the phone from the cached transactions.
-- Settings (currency, budget start day) are not synced yet; new accounts are created in USD.
+| Screen | Before 8B (on the phone) | Now |
+| --- | --- | --- |
+| Dashboard | `FinanceAggregation.buildDashboardSummary` over every cached transaction | `GET /dashboard?month=` (server: user's time zone, budget start day, currency) |
+| Reports | `buildMonthlyReport` over every cached transaction | `GET /reports/monthly?month=` |
+| Budgets | `spentAmount` stored and never updated; progress summed on the phone | `GET /budgets?month=` with the server's live `spent` |
+| Accounts | `CalculateAccountBalanceUseCase` summed every transaction | `income`, `expenses`, `balance` from `GET /accounts` |
+| Recurring | WorkManager "reminder" whose `doWork()` did nothing | Server rules; the server's scheduler creates the transactions |
+| Settings | DataStore only | currency, budget start day, notifications, time zone on the server (`/settings`); dark mode stays on the phone |
+
+Removed: `FinanceAggregation.kt`, `CalculateAccountBalanceUseCase`, `RecurringReminderScheduler`/`Worker`, the WorkManager dependency.
+
+**Three new patterns:**
+
+1. **Cache the answer** (`api_snapshots`): the dashboard and report responses are saved as JSON per month (`dashboard:2026-11`) and shown offline, like an HTTP cache.
+2. **Data version** (`DataChangesRepository`): every successful write bumps a counter. The dashboard, reports, budgets and accounts ViewModels `combine(selectedMonth, version)` and re-ask the server, so adding a transaction updates every screen. (Like `observeCatalogVersion` in MovieExplorer.)
+3. **Contract tests** (`ApiContractTest`): real API responses recorded in `src/test/resources/api/*.json`, decoded with the app's own `Json`. A renamed field fails a unit test instead of a user's screen.
+
+**Behaviour changes worth knowing:**
+- *Budget left* now means "budget limits minus spending in **budgeted** categories" (the server's rule); before, all expenses counted.
+- Editing a recurring rule no longer moves its schedule (the old app recomputed `nextRunDate` on every edit or toggle); resuming a paused rule skips the missed dates.
+- The phone's time zone is sent to the server when it differs (travel), so months and due dates follow the user.
+- Saving a setting offline shows a snackbar (before, an error replaced the whole Settings screen).
+- New frequency: **Yearly**.
+
+### Verified on the emulator (8B)
+
+- Dashboard: Budget left **$1,295.80** (server), not the 8A gap's −$1,324.20
+- Budgets show the server's spent (Bills 1,200 / 1,450 ...); Accounts show the server's balances (Bank 8,700.00; total 9,155.80); Recurring shows the two server rules and offers Weekly / Monthly / Yearly
+- Add a 3.25 expense: **one** POST, then dashboard, budgets and accounts each re-asked the server; expenses 1,327.45, budget left 1,292.55
+- Budget start day 1 → 2: `PATCH /settings`, every screen refreshed, November income 1,000.00 (the salary on Nov 1 moved to October's cycle); set back to 1
+- API stopped + cold app restart: the dashboard still shows the last numbers
+
+## Known gaps
+
+- No "offline / last updated" hint: cached numbers look the same as fresh ones.
+- The Transactions screen still downloads every transaction and filters on the phone (fine for a personal history; use the API's server-side filters and pages for very long ones).
+- Writes need the network (by design: read offline, write online).

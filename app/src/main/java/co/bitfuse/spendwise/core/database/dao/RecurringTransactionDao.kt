@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import co.bitfuse.spendwise.core.database.entity.RecurringTransactionEntity
 import kotlinx.coroutines.flow.Flow
@@ -33,4 +34,11 @@ interface RecurringTransactionDao {
 
     @Query("DELETE FROM recurring_transactions")
     suspend fun deleteAll()
+
+    /** Phase 8B: make the cache match the server exactly (see CategoryDao.replaceAll). */
+    @Transaction
+    suspend fun replaceAll(recurringTransactions: List<RecurringTransactionEntity>) {
+        deleteAll()
+        insertRecurringTransactions(recurringTransactions)
+    }
 }

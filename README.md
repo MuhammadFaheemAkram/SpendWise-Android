@@ -2,7 +2,7 @@
 
 SpendWise is an open-source Android personal finance tracker built as a portfolio-quality sample app. It demonstrates modern Android engineering with Kotlin, Jetpack Compose, Material 3, MVVM, clean architecture-inspired layering, Hilt, Coroutines, Flow, StateFlow, Room, DataStore Preferences, Retrofit + OkHttp + kotlinx.serialization, WorkManager, and automated tests.
 
-**Backend integration (in progress).** The app talks to the [SpendWise API](../../BitFuse/Python/spendwise-api) (FastAPI + PostgreSQL). Since integration step 8A, login, categories, accounts and transactions come from the server, and Room is a cache of server data. Budgets, recurring transactions, the dashboard maths and reports move to the server in step 8B. See [docs/BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md).
+**Backed by the SpendWise API.** The app talks to the [SpendWise API](../../BitFuse/Python/spendwise-api) (FastAPI + PostgreSQL): login, categories, accounts, transactions, budgets, recurring rules and settings live on the server, which also calculates the dashboard, reports, budget progress and account balances. Room is a cache of server data, so screens still show the last data offline. See [docs/BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md).
 
 ## Project Status
 
@@ -155,7 +155,7 @@ See [docs/BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md).
 
 ## Storage: Room As A Cache
 
-The server is the source of truth. Room is a cache of the server's data: screens read from Room (so they work offline), writes go to the server first and the server's answer is saved in Room, and a refresh replaces the cached tables. The cache has no foreign keys and is simply rebuilt when its schema changes. It is wiped on login and logout, so a second user never sees the first user's data. Budgets and recurring transactions are still stored only on the phone until step 8B.
+The server is the source of truth. Room is a cache of the server's data: screens read from Room (so they work offline), writes go to the server first and the server's answer is saved in Room, and a refresh replaces the cached tables. The cache has no foreign keys and is simply rebuilt when its schema changes. It is wiped on login and logout, so a second user never sees the first user's data. Screens the server calculates (dashboard, monthly report) keep the last answer per month in an `api_snapshots` table, so they also work offline.
 
 Settings are stored separately in DataStore Preferences. Dark mode is observed at the app root and applied through the Compose theme.
 

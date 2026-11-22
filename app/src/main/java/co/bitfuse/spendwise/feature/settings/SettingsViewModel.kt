@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import co.bitfuse.spendwise.domain.usecase.settings.RefreshSettingsUseCase
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -28,6 +29,7 @@ class SettingsViewModel @Inject constructor(
     private val updateNotificationSettingUseCase: UpdateNotificationSettingUseCase,
     private val updateMonthlyBudgetStartDayUseCase: UpdateMonthlyBudgetStartDayUseCase,
     private val logoutUseCase: LogoutUseCase,
+    private val refreshSettingsUseCase: RefreshSettingsUseCase,
 ) : ViewModel() {
     private val isLoggingOut = MutableStateFlow(false)
     private val showLogoutConfirmation = MutableStateFlow(false)
@@ -56,6 +58,12 @@ class SettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     val effects = effectChannel.receiveAsFlow()
+
+    init {
+        // Phase 8B: currency, budget start day and notifications live on the
+        // server; download them (DataStore shows the last copy meanwhile).
+        viewModelScope.launch { runCatching { refreshSettingsUseCase() } }
+    }
 
     fun selectCurrency(currencyCode: String) {
         launchPreferenceUpdate("Currency updated") {
@@ -122,8 +130,10 @@ class SettingsViewModel @Inject constructor(
                     effectChannel.send(SettingsEffect.ShowSnackbar(successMessage))
                 }
                 .onFailure { throwable ->
+                    // Phase 8B: saving now goes to the server and can fail (offline).
+                    // Only a snackbar: errorMessage would replace the WHOLE screen
+                    // with an error state, and the old values are still valid.
                     val message = throwable.message ?: "Unable to update settings"
-                    errorMessage.update { message }
                     effectChannel.send(SettingsEffect.ShowSnackbar(message))
                 }
         }

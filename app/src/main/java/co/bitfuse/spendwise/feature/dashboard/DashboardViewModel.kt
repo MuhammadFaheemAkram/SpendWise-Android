@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import co.bitfuse.spendwise.domain.usecase.sync.ObserveDataChangesUseCase
+import kotlinx.coroutines.flow.collectLatest
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
@@ -29,6 +31,7 @@ class DashboardViewModel @Inject constructor(
     private val observeSpendingByCategoryUseCase: ObserveSpendingByCategoryUseCase,
     private val observeCategoriesUseCase: ObserveCategoriesUseCase,
     private val refreshDashboardUseCase: RefreshDashboardUseCase,
+    private val observeDataChangesUseCase: ObserveDataChangesUseCase,
 ) : ViewModel() {
     private val selectedMonth = MutableStateFlow(currentMonthKey())
     private val isRefreshing = MutableStateFlow(false)
@@ -79,19 +82,30 @@ class DashboardViewModel @Inject constructor(
     )
 
     init {
-        refreshDashboard()
+        // Phase 8B: the SERVER calculates the dashboard, so ask it again when
+        // the month changes or when the user's data changed (a transaction
+        // was added on another screen). collectLatest cancels a refresh that
+        // is still running if the user taps to the next month.
+        viewModelScope.launch {
+            combine(selectedMonth, observeDataChangesUseCase()) { month, _ -> month }
+                .collectLatest { month -> refresh(month) }
+        }
     }
 
+    /** Pull-to-refresh / retry button. */
     fun refreshDashboard() {
-        viewModelScope.launch {
-            isRefreshing.update { true }
-            errorMessage.update { null }
-            runCatching { refreshDashboardUseCase() }
-                .onFailure { throwable ->
-                    errorMessage.update { throwable.message ?: "Unable to refresh dashboard." }
-                }
-            isRefreshing.update { false }
-        }
+        viewModelScope.launch { refresh(selectedMonth.value) }
+    }
+
+    private suspend fun refresh(month: String) {
+        isRefreshing.update { true }
+        errorMessage.update { null }
+        runCatching { refreshDashboardUseCase(month) }
+            .onFailure { throwable ->
+                // Offline: the last saved dashboard for this month is still shown.
+                errorMessage.update { throwable.message ?: "Unable to refresh dashboard." }
+            }
+        isRefreshing.update { false }
     }
 
     fun selectPreviousMonth() {

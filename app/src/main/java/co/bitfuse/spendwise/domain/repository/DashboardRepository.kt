@@ -7,5 +7,6 @@ import kotlinx.coroutines.flow.Flow
 interface DashboardRepository {
     fun observeDashboardSummary(month: String): Flow<DashboardSummary>
     fun observeSpendingByCategory(month: String): Flow<List<CategorySpending>>
-    suspend fun refreshDashboard()
+    /** Phase 8B: ask the server for this month's dashboard (it does the maths). */
+    suspend fun refreshDashboard(month: String)
 }
