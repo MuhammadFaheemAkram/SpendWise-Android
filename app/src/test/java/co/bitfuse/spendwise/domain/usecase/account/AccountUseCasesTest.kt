@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.math.BigDecimal
 
 class AccountUseCasesTest {
     @Test
@@ -32,7 +33,7 @@ class AccountUseCasesTest {
             id = id,
             name = name,
             type = AccountType.BANK,
-            balance = Money(amount = 100.0, currency = "USD"),
+            balance = Money(amount = BigDecimal("100.00"), currency = "USD"),
         )
 
     private class FakeAccountRepository : AccountRepository {

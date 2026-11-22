@@ -1,26 +1,14 @@
 package co.bitfuse.spendwise.core.database.entity
 
 import androidx.room.Entity
-import androidx.room.ForeignKey
+import java.math.BigDecimal
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+// Phase 8: Room is a CACHE of the server's data. No foreign keys: the server
+// enforces them, and REPLACE on a parent row would trip a RESTRICT key.
 @Entity(
     tableName = "recurring_transactions",
-    foreignKeys = [
-        ForeignKey(
-            entity = CategoryEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["categoryId"],
-            onDelete = ForeignKey.RESTRICT,
-        ),
-        ForeignKey(
-            entity = AccountEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["accountId"],
-            onDelete = ForeignKey.RESTRICT,
-        ),
-    ],
     indices = [
         Index("categoryId"),
         Index("accountId"),
@@ -31,7 +19,7 @@ import androidx.room.PrimaryKey
 data class RecurringTransactionEntity(
     @PrimaryKey val id: String,
     val title: String,
-    val amount: Double,
+    val amount: BigDecimal,
     val currency: String,
     val type: String,
     val categoryId: String,

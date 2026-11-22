@@ -6,6 +6,7 @@ import co.bitfuse.spendwise.domain.model.Category
 import co.bitfuse.spendwise.domain.model.Money
 import co.bitfuse.spendwise.domain.model.Transaction
 import co.bitfuse.spendwise.domain.model.TransactionType
+import co.bitfuse.spendwise.domain.model.shareOf
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -32,11 +33,7 @@ class CalculateBudgetProgressUseCase @Inject constructor() {
                 amount = budget.limit.amount - spentAmount,
                 currency = budget.limit.currency,
             )
-            val progress = if (budget.limit.amount > 0.0) {
-                (spentAmount / budget.limit.amount).toFloat()
-            } else {
-                0f
-            }
+            val progress = spentAmount.shareOf(budget.limit.amount)
 
             BudgetProgress(
                 budget = budget.copy(spent = spent),

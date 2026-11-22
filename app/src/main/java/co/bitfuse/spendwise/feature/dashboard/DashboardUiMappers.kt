@@ -10,6 +10,8 @@ import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import co.bitfuse.spendwise.domain.model.shareOf
+import java.math.BigDecimal
 
 private val monthLabelFormatter = SimpleDateFormat("MMMM yyyy", Locale.US)
 private val transactionDateFormatter = SimpleDateFormat("MMM d", Locale.US)
@@ -32,14 +34,14 @@ fun DashboardSummary.toUiModel(categories: List<Category>): DashboardSummaryUiMo
     )
 }
 
-fun CategorySpending.toUiModel(totalSpending: Double): CategorySpendingUiModel =
+fun CategorySpending.toUiModel(totalSpending: BigDecimal): CategorySpendingUiModel =
     CategorySpendingUiModel(
         categoryId = categoryId,
         categoryName = categoryName,
         amount = amount.format(),
-        amountValue = amount.amount,
+        amountValue = amount.amount.toDouble(), // only used to size the chart
         colorHex = colorHex,
-        percentage = if (totalSpending > 0.0) (amount.amount / totalSpending).toFloat() else 0f,
+        percentage = amount.amount.shareOf(totalSpending),
     )
 
 fun Transaction.toUiModel(

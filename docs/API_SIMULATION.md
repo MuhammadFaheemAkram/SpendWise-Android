@@ -1,5 +1,7 @@
 # API Simulation
 
+> **Historical.** The fake API was replaced by the real SpendWise API in backend-integration step 8A. See [BACKEND_INTEGRATION.md](BACKEND_INTEGRATION.md).
+
 SpendWise does not require a backend. The fake API exists to demonstrate how the app would be structured if a real network layer were added later.
 
 ## Why The Fake API Exists

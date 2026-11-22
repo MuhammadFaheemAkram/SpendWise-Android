@@ -26,7 +26,13 @@ object DatabaseModule {
         context = context,
         klass = SpendWiseDatabase::class.java,
         name = "spendwise.db",
-    ).build()
+    )
+        // Phase 8: Room is a CACHE of the server's data. When the schema
+        // changes, throwing the old cache away is fine: the next refresh
+        // downloads everything again. (If Room held the ONLY copy of the
+        // user's data, this would be data loss: you'd write a Migration.)
+        .fallbackToDestructiveMigration(dropAllTables = true)
+        .build()
 
     @Provides
     fun provideTransactionDao(database: SpendWiseDatabase): TransactionDao =

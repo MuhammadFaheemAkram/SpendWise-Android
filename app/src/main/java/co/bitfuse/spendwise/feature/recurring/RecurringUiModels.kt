@@ -1,5 +1,7 @@
 package co.bitfuse.spendwise.feature.recurring
 
+import java.math.BigDecimal
+
 import co.bitfuse.spendwise.domain.model.RecurrenceFrequency
 import co.bitfuse.spendwise.domain.model.TransactionType
 import co.bitfuse.spendwise.feature.addtransaction.TransactionFormOptionUiModel
@@ -17,7 +19,7 @@ data class RecurringItemUiModel(
     val id: String,
     val title: String,
     val amount: String,
-    val amountValue: Double,
+    val amountValue: BigDecimal, // exact: it's used to rebuild Money when toggling
     val type: TransactionType,
     val categoryId: String,
     val categoryName: String,

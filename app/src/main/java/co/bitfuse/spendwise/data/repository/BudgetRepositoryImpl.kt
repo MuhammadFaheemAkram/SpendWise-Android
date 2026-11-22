@@ -1,7 +1,6 @@
 package co.bitfuse.spendwise.data.repository
 
 import co.bitfuse.spendwise.core.database.dao.BudgetDao
-import co.bitfuse.spendwise.core.network.FinanceApiService
 import co.bitfuse.spendwise.data.mapper.toDomain
 import co.bitfuse.spendwise.data.mapper.toEntity
 import co.bitfuse.spendwise.domain.model.Budget
@@ -12,8 +11,6 @@ import kotlinx.coroutines.flow.map
 
 class BudgetRepositoryImpl @Inject constructor(
     private val budgetDao: BudgetDao,
-    private val apiService: FinanceApiService,
-    private val demoDataSeeder: DemoDataSeeder,
 ) : BudgetRepository {
     override fun observeBudgets(): Flow<List<Budget>> =
         budgetDao.observeBudgets().map { entities -> entities.map { it.toDomain() } }
@@ -37,7 +34,8 @@ class BudgetRepositoryImpl @Inject constructor(
     }
 
     override suspend fun refreshBudgets() {
-        demoDataSeeder.seedIfNeeded()
-        budgetDao.insertBudgets(apiService.getBudgets().map { it.toEntity() })
+        // Phase 8A: budgets are stored only on this phone for now, so there's
+        // nothing to download. Phase 8B wires them to GET /budgets (with the
+        // server's live `spent`, instead of the stored spentAmount).
     }
 }

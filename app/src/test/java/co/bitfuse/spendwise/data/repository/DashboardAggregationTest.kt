@@ -7,6 +7,7 @@ import co.bitfuse.spendwise.domain.model.Transaction
 import co.bitfuse.spendwise.domain.model.TransactionType
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.math.BigDecimal
 
 class DashboardAggregationTest {
     @Test
@@ -48,17 +49,17 @@ class DashboardAggregationTest {
                     id = "budget-food",
                     categoryId = "cat-food",
                     month = "2026-06",
-                    limit = Money(amount = 1_000.0, currency = "USD"),
-                    spent = Money(amount = 400.0, currency = "USD"),
+                    limit = Money(amount = BigDecimal("1000.00"), currency = "USD"),
+                    spent = Money(amount = BigDecimal("400.00"), currency = "USD"),
                 ),
             ),
             categories = testCategories(),
         )
 
-        assertEquals(5_000.0, summary.totalIncome.amount, 0.0)
-        assertEquals(550.0, summary.totalExpense.amount, 0.0)
-        assertEquals(4_450.0, summary.balance.amount, 0.0)
-        assertEquals(450.0, summary.remainingBudget.amount, 0.0)
+        assertEquals(BigDecimal("5000.00"), summary.totalIncome.amount)
+        assertEquals(BigDecimal("550.00"), summary.totalExpense.amount)
+        assertEquals(BigDecimal("4450.00"), summary.balance.amount)
+        assertEquals(BigDecimal("450.00"), summary.remainingBudget.amount)
         assertEquals("Food", summary.topCategoryName)
         assertEquals(listOf("transport", "food", "salary"), summary.recentTransactions.map { it.id })
     }
@@ -88,7 +89,7 @@ class DashboardAggregationTest {
 
         assertEquals(1, spending.size)
         assertEquals("Food", spending.single().categoryName)
-        assertEquals(160.0, spending.single().amount.amount, 0.0)
+        assertEquals(BigDecimal("160.00"), spending.single().amount.amount)
     }
 
     private fun testCategories(): List<Category> = listOf(
@@ -106,7 +107,7 @@ class DashboardAggregationTest {
     ): Transaction = Transaction(
         id = id,
         title = id,
-        amount = Money(amount = amount, currency = "USD"),
+        amount = Money(amount = BigDecimal.valueOf(amount), currency = "USD"),
         type = type,
         categoryId = categoryId,
         accountId = "acct-cash",

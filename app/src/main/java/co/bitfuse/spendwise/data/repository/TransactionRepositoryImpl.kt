@@ -1,22 +1,25 @@
 package co.bitfuse.spendwise.data.repository
 
 import co.bitfuse.spendwise.core.database.dao.TransactionDao
-import co.bitfuse.spendwise.core.network.FinanceApiService
-import co.bitfuse.spendwise.data.mapper.toCreateRequestDto
+import co.bitfuse.spendwise.core.network.SpendWiseApi
+import co.bitfuse.spendwise.core.network.apiCall
 import co.bitfuse.spendwise.data.mapper.toDomain
 import co.bitfuse.spendwise.data.mapper.toEntity
-import co.bitfuse.spendwise.data.mapper.toUpdateRequestDto
+import co.bitfuse.spendwise.data.mapper.toRequest
+import co.bitfuse.spendwise.data.transaction.TransactionDto
 import co.bitfuse.spendwise.domain.model.Transaction
 import co.bitfuse.spendwise.domain.model.TransactionType
 import co.bitfuse.spendwise.domain.repository.TransactionRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.Json
 
+/** Phase 8A: server first, Room as the cache (see CategoryRepositoryImpl for the pattern). */
 class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
-    private val apiService: FinanceApiService,
-    private val demoDataSeeder: DemoDataSeeder,
+    private val api: SpendWiseApi,
+    private val json: Json,
 ) : TransactionRepository {
     override fun observeTransactions(): Flow<List<Transaction>> =
         transactionDao.observeTransactions().map { entities -> entities.map { it.toDomain() } }
@@ -34,22 +37,42 @@ class TransactionRepositoryImpl @Inject constructor(
         transactionDao.getTransaction(id)?.toDomain()
 
     override suspend fun addTransaction(transaction: Transaction) {
-        apiService.createTransaction(transaction.toCreateRequestDto())
-        transactionDao.insertTransaction(transaction.toEntity())
+        // Before Phase 8 the fake API's answer was IGNORED, so the phone and the
+        // "server" had different ids for the same transaction. Now the server's
+        // answer (with its id) is what goes into the cache.
+        val created = apiCall(json) { api.createTransaction(transaction.toRequest()) }
+        transactionDao.insertTransaction(created.toEntity())
     }
 
     override suspend fun updateTransaction(transaction: Transaction) {
-        apiService.updateTransaction(transaction.id, transaction.toUpdateRequestDto())
-        transactionDao.updateTransaction(transaction.toEntity())
+        val updated = apiCall(json) { api.updateTransaction(transaction.id, transaction.toRequest()) }
+        transactionDao.insertTransaction(updated.toEntity())
     }
 
     override suspend fun deleteTransaction(id: String) {
-        apiService.deleteTransaction(id)
+        apiCall(json) { api.deleteTransaction(id) }
         transactionDao.deleteTransactionById(id)
     }
 
+    /**
+     * Download EVERY transaction, page by page (the API returns at most 100
+     * per request), then replace the cache. The phone still calculates
+     * dashboard totals from this cache in Phase 8A, so it needs all of them;
+     * Phase 8B moves those totals to the server.
+     */
     override suspend fun refreshTransactions() {
-        demoDataSeeder.seedIfNeeded()
-        transactionDao.insertTransactions(apiService.getTransactions().map { it.toEntity() })
+        val all = mutableListOf<TransactionDto>()
+        var offset = 0
+        while (true) {
+            val page = apiCall(json) { api.getTransactions(limit = PAGE_SIZE, offset = offset) }
+            all.addAll(page.items)
+            offset += page.items.size
+            if (page.items.isEmpty() || offset >= page.total) break
+        }
+        transactionDao.replaceAll(all.map { it.toEntity() })
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 100 // the API's maximum `limit`
     }
 }

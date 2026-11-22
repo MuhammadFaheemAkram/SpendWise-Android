@@ -1,5 +1,6 @@
 package co.bitfuse.spendwise.feature.addtransaction
 
+import co.bitfuse.spendwise.domain.model.toAmountOrNull
 import javax.inject.Inject
 
 class TransactionFormValidator @Inject constructor() {
@@ -18,11 +19,11 @@ class TransactionFormValidator @Inject constructor() {
     }
 
     private fun validateAmount(amount: String): String? {
-        val parsed = amount.toDoubleOrNull()
+        val parsed = amount.toAmountOrNull()
         return when {
             amount.isBlank() -> "Enter an amount"
             parsed == null -> "Enter a valid amount"
-            parsed <= 0.0 -> "Amount must be greater than zero"
+            parsed.signum() <= 0 -> "Amount must be greater than zero"
             else -> null
         }
     }

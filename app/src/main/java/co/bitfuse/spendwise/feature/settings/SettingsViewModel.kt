@@ -2,8 +2,8 @@ package co.bitfuse.spendwise.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.bitfuse.spendwise.domain.usecase.auth.LogoutUseCase
 import co.bitfuse.spendwise.domain.usecase.settings.ObserveSettingsUseCase
-import co.bitfuse.spendwise.domain.usecase.settings.ResetDemoDataUseCase
 import co.bitfuse.spendwise.domain.usecase.settings.UpdateCurrencyUseCase
 import co.bitfuse.spendwise.domain.usecase.settings.UpdateMonthlyBudgetStartDayUseCase
 import co.bitfuse.spendwise.domain.usecase.settings.UpdateNotificationSettingUseCase
@@ -27,27 +27,26 @@ class SettingsViewModel @Inject constructor(
     private val updateThemeUseCase: UpdateThemeUseCase,
     private val updateNotificationSettingUseCase: UpdateNotificationSettingUseCase,
     private val updateMonthlyBudgetStartDayUseCase: UpdateMonthlyBudgetStartDayUseCase,
-    private val resetDemoDataUseCase: ResetDemoDataUseCase,
+    private val logoutUseCase: LogoutUseCase,
 ) : ViewModel() {
-    private val isResettingDemoData = MutableStateFlow(false)
-    private val showResetConfirmation = MutableStateFlow(false)
+    private val isLoggingOut = MutableStateFlow(false)
+    private val showLogoutConfirmation = MutableStateFlow(false)
     private val errorMessage = MutableStateFlow<String?>(null)
     private val effectChannel = Channel<SettingsEffect>(Channel.BUFFERED)
 
     val uiState = combine(
         observeSettingsUseCase(),
-        isResettingDemoData,
-        showResetConfirmation,
+        isLoggingOut,
+        showLogoutConfirmation,
         errorMessage,
-    ) { settings, isResetting, showReset, error ->
+    ) { settings, loggingOut, showLogout, error ->
         SettingsUiState(
             currencyCode = settings.currencyCode,
             darkModeEnabled = settings.darkModeEnabled,
             notificationsEnabled = settings.notificationsEnabled,
             monthlyBudgetStartDay = settings.monthlyBudgetStartDay,
-            demoDataInitialized = settings.demoDataInitialized,
-            isResettingDemoData = isResetting,
-            showResetConfirmation = showReset,
+            isLoggingOut = loggingOut,
+            showLogoutConfirmation = showLogout,
             errorMessage = error,
         )
     }
@@ -86,26 +85,23 @@ class SettingsViewModel @Inject constructor(
         updateBudgetStartDay(nextDay)
     }
 
-    fun requestResetDemoData() {
-        showResetConfirmation.update { true }
+    // Phase 8A: "Reset demo data" is gone (the demo data lives on the server
+    // now: log in as demo@spendwise.app). Its place is taken by Log out.
+
+    fun requestLogout() {
+        showLogoutConfirmation.update { true }
     }
 
-    fun dismissResetConfirmation() {
-        showResetConfirmation.update { false }
+    fun dismissLogoutConfirmation() {
+        showLogoutConfirmation.update { false }
     }
 
-    fun confirmResetDemoData() {
+    fun confirmLogout() {
         viewModelScope.launch {
-            isResettingDemoData.update { true }
-            runCatching {
-                resetDemoDataUseCase()
-            }.onSuccess {
-                showResetConfirmation.update { false }
-                effectChannel.send(SettingsEffect.ShowSnackbar("Demo data reset"))
-            }.onFailure { throwable ->
-                effectChannel.send(SettingsEffect.ShowSnackbar(throwable.message ?: "Unable to reset demo data"))
-            }
-            isResettingDemoData.update { false }
+            isLoggingOut.update { true }
+            // logout() never fails: offline, it still logs out on this phone.
+            // When it finishes, the session gate replaces the app with the login screen.
+            logoutUseCase()
         }
     }
 

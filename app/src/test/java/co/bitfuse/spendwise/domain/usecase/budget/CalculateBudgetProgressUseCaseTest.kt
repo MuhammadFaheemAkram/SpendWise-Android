@@ -8,6 +8,7 @@ import co.bitfuse.spendwise.domain.model.TransactionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.math.BigDecimal
 
 class CalculateBudgetProgressUseCaseTest {
     private val useCase = CalculateBudgetProgressUseCase()
@@ -20,7 +21,7 @@ class CalculateBudgetProgressUseCaseTest {
                     id = "budget-food",
                     categoryId = "cat-food",
                     month = "2026-06",
-                    limit = Money(amount = 100.0, currency = "USD"),
+                    limit = Money(amount = BigDecimal("100.00"), currency = "USD"),
                     spent = Money.zero("USD"),
                 ),
             ),
@@ -38,8 +39,8 @@ class CalculateBudgetProgressUseCaseTest {
         val progress = result.single()
 
         assertEquals("Food", progress.categoryName)
-        assertEquals(120.0, progress.spent.amount, 0.0)
-        assertEquals(-20.0, progress.remaining.amount, 0.0)
+        assertEquals(BigDecimal("120.00"), progress.spent.amount)
+        assertEquals(BigDecimal("-20.00"), progress.remaining.amount)
         assertEquals(1.2f, progress.progress, 0.0f)
         assertTrue(progress.isOverBudget)
     }
@@ -52,7 +53,7 @@ class CalculateBudgetProgressUseCaseTest {
     ): Transaction = Transaction(
         id = id,
         title = id,
-        amount = Money(amount = amount, currency = "USD"),
+        amount = Money(amount = BigDecimal.valueOf(amount), currency = "USD"),
         type = TransactionType.EXPENSE,
         categoryId = categoryId,
         accountId = "acct-cash",

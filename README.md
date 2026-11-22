@@ -1,8 +1,8 @@
 # SpendWise
 
-SpendWise is an open-source Android personal finance tracker built as a portfolio-quality sample app. It demonstrates modern Android engineering with Kotlin, Jetpack Compose, Material 3, MVVM, clean architecture-inspired layering, Hilt, Coroutines, Flow, StateFlow, Room, DataStore Preferences, a fake Retrofit-style API layer, WorkManager simulation, and automated tests.
+SpendWise is an open-source Android personal finance tracker built as a portfolio-quality sample app. It demonstrates modern Android engineering with Kotlin, Jetpack Compose, Material 3, MVVM, clean architecture-inspired layering, Hilt, Coroutines, Flow, StateFlow, Room, DataStore Preferences, Retrofit + OkHttp + kotlinx.serialization, WorkManager, and automated tests.
 
-The app uses local storage as the source of truth and ships with demo finance data so it can run without a backend.
+**Backend integration (in progress).** The app talks to the [SpendWise API](../../BitFuse/Python/spendwise-api) (FastAPI + PostgreSQL). Since integration step 8A, login, categories, accounts and transactions come from the server, and Room is a cache of server data. Budgets, recurring transactions, the dashboard maths and reports move to the server in step 8B. See [docs/BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md).
 
 ## Project Status
 
@@ -58,7 +58,8 @@ Screenshots are tracked in [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
 - [Architecture](docs/ARCHITECTURE.md)
 - [Testing](docs/TESTING.md)
 - [Data model](docs/DATA_MODEL.md)
-- [Fake API simulation](docs/API_SIMULATION.md)
+- [Backend integration (real API, login, tokens, BigDecimal money)](docs/BACKEND_INTEGRATION.md)
+- [Fake API simulation (historical, replaced in step 8A)](docs/API_SIMULATION.md)
 - [Learning notes](docs/LEARNING_NOTES.md)
 - [Interview notes](docs/INTERVIEW_NOTES.md)
 - [Roadmap](docs/ROADMAP.md)
@@ -131,10 +132,13 @@ co.bitfuse.spendwise/
 
 ## How To Run
 
-1. Open the project in Android Studio.
-2. Let Gradle sync.
-3. Select the `app` run configuration.
-4. Run on an emulator or Android device.
+1. Start the SpendWise API on port 8001 (in `~/BitFuse/Python/spendwise-api`: `fastapi dev app/main.py --port 8001`).
+2. Open the project in Android Studio and let Gradle sync.
+3. Run the `app` configuration on an emulator. The app reaches the Mac at `http://10.0.2.2:8001/api/v1/`.
+4. Log in as `demo@spendwise.app` (password: `DEMO_USER_PASSWORD` in the API's `.env`), or create an account.
+
+On a physical phone, pass your Mac's Wi-Fi address:
+`./gradlew installDebug -PspendWiseApiBaseUrl=http://192.168.x.x:8001/api/v1/`
 
 Terminal commands:
 
@@ -143,17 +147,15 @@ Terminal commands:
 ./gradlew :app:installDebug
 ```
 
-## Fake API
+## Network Layer
 
-The fake network layer lives in `core/network`. `FinanceApiService` defines Retrofit-style suspend functions and `FakeFinanceApiService` returns hard-coded demo responses after an artificial delay. Error simulation is available through `simulateErrors`, disabled by default.
+`core/network` holds the real API: `SpendWiseApi` (data, with tokens) and `AuthApi` (login, register, refresh, logout, without tokens), both on Retrofit + OkHttp + kotlinx.serialization. `core/auth` holds the session: tokens encrypted with an Android Keystore key, an `AuthInterceptor` that adds the bearer token, and a `TokenAuthenticator` that refreshes it silently on a 401. The fake API (`FakeFinanceApiService`) was removed in step 8A.
 
-The app can later replace `FakeFinanceApiService` with a real Retrofit implementation while keeping repository and domain contracts stable.
+See [docs/BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md).
 
-See [docs/API_SIMULATION.md](docs/API_SIMULATION.md).
+## Storage: Room As A Cache
 
-## Offline-First Storage
-
-Room is the app source of truth for transactions, categories, accounts, budgets, and recurring transactions. Repository refresh methods fetch fake remote data and write it locally. UI observes Room-backed flows, so screens update when local data changes.
+The server is the source of truth. Room is a cache of the server's data: screens read from Room (so they work offline), writes go to the server first and the server's answer is saved in Room, and a refresh replaces the cached tables. The cache has no foreign keys and is simply rebuilt when its schema changes. It is wiped on login and logout, so a second user never sees the first user's data. Budgets and recurring transactions are still stored only on the phone until step 8B.
 
 Settings are stored separately in DataStore Preferences. Dark mode is observed at the app root and applied through the Compose theme.
 

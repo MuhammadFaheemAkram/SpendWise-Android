@@ -1,7 +1,6 @@
 package co.bitfuse.spendwise.domain.usecase.settings
 
 import co.bitfuse.spendwise.domain.model.AppSettings
-import co.bitfuse.spendwise.domain.repository.DemoDataRepository
 import co.bitfuse.spendwise.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,18 +52,6 @@ class SettingsUseCasesTest {
         assertEquals(28, repository.observeSettings().first().monthlyBudgetStartDay)
     }
 
-    @Test
-    fun resetDemoData_resetsLocalDataAndMarksSeedInitialized() = runTest {
-        val settingsRepository = FakeSettingsRepository()
-        val demoDataRepository = FakeDemoDataRepository()
-        val useCase = ResetDemoDataUseCase(demoDataRepository, settingsRepository)
-
-        useCase()
-
-        assertTrue(demoDataRepository.resetCalled)
-        assertTrue(settingsRepository.observeSettings().first().demoDataInitialized)
-        assertFalse(settingsRepository.observeSettings().first().isFirstLaunch)
-    }
 
     private class FakeSettingsRepository : SettingsRepository {
         private val settings = MutableStateFlow(AppSettings())
@@ -95,11 +82,4 @@ class SettingsUseCasesTest {
         }
     }
 
-    private class FakeDemoDataRepository : DemoDataRepository {
-        var resetCalled = false
-
-        override suspend fun resetDemoData() {
-            resetCalled = true
-        }
-    }
 }

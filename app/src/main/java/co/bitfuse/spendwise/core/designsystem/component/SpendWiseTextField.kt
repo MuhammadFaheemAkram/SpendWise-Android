@@ -8,6 +8,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 
 @Composable
@@ -21,6 +22,8 @@ fun SpendWiseTextField(
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     leadingIcon: (@Composable () -> Unit)? = null,
+    // Phase 8A: PasswordVisualTransformation() shows dots instead of the text.
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     Column(modifier = modifier) {
         OutlinedTextField(
@@ -33,6 +36,7 @@ fun SpendWiseTextField(
             singleLine = singleLine,
             keyboardOptions = keyboardOptions,
             leadingIcon = leadingIcon,
+            visualTransformation = visualTransformation,
             supportingText = errorMessage?.let {
                 {
                     Text(

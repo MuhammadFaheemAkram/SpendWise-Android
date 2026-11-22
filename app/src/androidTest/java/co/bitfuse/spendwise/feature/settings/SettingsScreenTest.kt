@@ -22,7 +22,7 @@ class SettingsScreenTest {
                     onNotificationsChanged = {},
                     onDecreaseBudgetStartDay = {},
                     onIncreaseBudgetStartDay = {},
-                    onResetDemoData = {},
+                    onLogout = {},
                 )
             }
         }

@@ -8,7 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.bitfuse.spendwise.core.designsystem.theme.SpendWiseTheme
-import co.bitfuse.spendwise.core.navigation.SpendWiseRoot
+import co.bitfuse.spendwise.core.navigation.SpendWiseSessionGate
 import co.bitfuse.spendwise.feature.settings.AppSettingsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
             val darkModeEnabled by appSettingsViewModel.darkModeEnabled.collectAsStateWithLifecycle()
 
             SpendWiseTheme(darkTheme = darkModeEnabled) {
-                SpendWiseRoot()
+                SpendWiseSessionGate() // Phase 8A: login screen or the app
             }
         }
     }

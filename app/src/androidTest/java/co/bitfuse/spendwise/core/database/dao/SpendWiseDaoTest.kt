@@ -19,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.math.BigDecimal
 
 @RunWith(AndroidJUnit4::class)
 class SpendWiseDaoTest {
@@ -50,17 +51,18 @@ class SpendWiseDaoTest {
     @Test
     fun insertReadUpdateDeleteTransactions() = runTest {
         seedRequiredRelations()
-        transactionDao.insertTransaction(testTransaction(id = "txn-1", title = "Coffee", amount = 4.5))
+        transactionDao.insertTransaction(testTransaction(id = "txn-1", title = "Coffee", amount = BigDecimal("4.50")))
 
         assertEquals("Coffee", transactionDao.observeTransactions().first().single().title)
 
         transactionDao.updateTransaction(
-            testTransaction(id = "txn-1", title = "Coffee and bagel", amount = 9.0),
+            testTransaction(id = "txn-1", title = "Coffee and bagel", amount = BigDecimal("9.00")),
         )
 
         val updated = transactionDao.getTransaction("txn-1")
         assertEquals("Coffee and bagel", updated?.title)
-        assertEquals(9.0, updated?.amount ?: 0.0, 0.0)
+        // Phase 8A: money is stored as TEXT and comes back exactly.
+        assertEquals(BigDecimal("9.00"), updated?.amount)
 
         transactionDao.deleteTransactionById("txn-1")
 
@@ -103,7 +105,7 @@ class SpendWiseDaoTest {
         val accounts = accountDao.observeAccounts().first()
 
         assertEquals(listOf("acct-cash"), accounts.map { it.id })
-        assertEquals(250.0, accountDao.getAccount("acct-cash")?.balanceAmount ?: 0.0, 0.0)
+        assertEquals(BigDecimal("250.00"), accountDao.getAccount("acct-cash")?.balanceAmount)
     }
 
     @Test
@@ -114,8 +116,8 @@ class SpendWiseDaoTest {
                 id = "budget-food",
                 categoryId = "cat-food",
                 month = "2026-06",
-                limitAmount = 600.0,
-                spentAmount = 120.0,
+                limitAmount = BigDecimal("600.00"),
+                spentAmount = BigDecimal("120.00"),
                 currency = "USD",
             ),
         )
@@ -123,7 +125,7 @@ class SpendWiseDaoTest {
         val budgets = budgetDao.observeBudgetsForMonth("2026-06").first()
 
         assertEquals(listOf("budget-food"), budgets.map { it.id })
-        assertEquals(600.0, budgetDao.getBudget("budget-food")?.limitAmount ?: 0.0, 0.0)
+        assertEquals(BigDecimal("600.00"), budgetDao.getBudget("budget-food")?.limitAmount)
     }
 
     @Test
@@ -133,7 +135,7 @@ class SpendWiseDaoTest {
             RecurringTransactionEntity(
                 id = "rec-rent",
                 title = "Rent",
-                amount = 1_200.0,
+                amount = BigDecimal("1200.00"),
                 currency = "USD",
                 type = "EXPENSE",
                 categoryId = "cat-food",
@@ -180,14 +182,14 @@ class SpendWiseDaoTest {
         id = "acct-cash",
         name = "Cash",
         type = "CASH",
-        balanceAmount = 250.0,
+        balanceAmount = BigDecimal("250.00"),
         currency = "USD",
     )
 
     private fun testTransaction(
         id: String,
         title: String = "Demo transaction",
-        amount: Double = 25.0,
+        amount: BigDecimal = BigDecimal("25.00"),
         type: String = "EXPENSE",
         categoryId: String = "cat-food",
     ): TransactionEntity = TransactionEntity(

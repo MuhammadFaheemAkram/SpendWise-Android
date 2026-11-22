@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import co.bitfuse.spendwise.domain.model.toAmountOrNull
 
 @HiltViewModel
 class AccountsViewModel @Inject constructor(
@@ -121,12 +122,12 @@ class AccountsViewModel @Inject constructor(
     fun saveAccount() {
         viewModelScope.launch {
             val form = formState.value
-            val balance = form.startingBalance.toDoubleOrNull()
+            val balance = form.startingBalance.toAmountOrNull()
             val nameError = if (form.name.isBlank()) "Enter an account name" else null
             val balanceError = when {
                 form.startingBalance.isBlank() -> "Enter a starting balance"
                 balance == null -> "Enter a valid balance"
-                balance < 0.0 -> "Balance cannot be negative"
+                balance.signum() < 0 -> "Balance cannot be negative"
                 else -> null
             }
             if (nameError != null || balanceError != null) {

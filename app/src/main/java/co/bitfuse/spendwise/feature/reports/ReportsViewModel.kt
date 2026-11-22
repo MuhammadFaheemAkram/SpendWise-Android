@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import co.bitfuse.spendwise.domain.model.shareOf
 
 @HiltViewModel
 class ReportsViewModel @Inject constructor(
@@ -50,9 +51,9 @@ class ReportsViewModel @Inject constructor(
                     ReportCategorySpendingUiModel(
                         categoryName = it.categoryName,
                         amount = it.amount.format(),
-                        amountValue = it.amount.amount,
+                        amountValue = it.amount.amount.toDouble(), // only used to size the chart
                         colorHex = it.colorHex,
-                        percentage = if (totalSpending > 0.0) (it.amount.amount / totalSpending).toFloat() else 0f,
+                        percentage = it.amount.amount.shareOf(totalSpending),
                     )
                 },
             )

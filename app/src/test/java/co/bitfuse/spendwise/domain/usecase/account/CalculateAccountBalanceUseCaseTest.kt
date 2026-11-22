@@ -7,6 +7,7 @@ import co.bitfuse.spendwise.domain.model.Transaction
 import co.bitfuse.spendwise.domain.model.TransactionType
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.math.BigDecimal
 
 class CalculateAccountBalanceUseCaseTest {
     private val useCase = CalculateAccountBalanceUseCase()
@@ -19,7 +20,7 @@ class CalculateAccountBalanceUseCaseTest {
                     id = "acct-bank",
                     name = "Bank",
                     type = AccountType.BANK,
-                    balance = Money(amount = 100.0, currency = "USD"),
+                    balance = Money(amount = BigDecimal("100.00"), currency = "USD"),
                 ),
             ),
             transactions = listOf(
@@ -30,9 +31,9 @@ class CalculateAccountBalanceUseCaseTest {
 
         val balance = result.single()
 
-        assertEquals(250.0, balance.income.amount, 0.0)
-        assertEquals(40.0, balance.expenses.amount, 0.0)
-        assertEquals(310.0, balance.calculatedBalance.amount, 0.0)
+        assertEquals(BigDecimal("250.00"), balance.income.amount)
+        assertEquals(BigDecimal("40.00"), balance.expenses.amount)
+        assertEquals(BigDecimal("310.00"), balance.calculatedBalance.amount)
     }
 
     private fun testTransaction(
@@ -42,7 +43,7 @@ class CalculateAccountBalanceUseCaseTest {
     ): Transaction = Transaction(
         id = id,
         title = id,
-        amount = Money(amount = amount, currency = "USD"),
+        amount = Money(amount = BigDecimal.valueOf(amount), currency = "USD"),
         type = type,
         categoryId = "cat-demo",
         accountId = "acct-bank",

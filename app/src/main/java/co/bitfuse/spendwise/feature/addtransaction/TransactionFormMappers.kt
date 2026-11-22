@@ -3,6 +3,7 @@ package co.bitfuse.spendwise.feature.addtransaction
 import co.bitfuse.spendwise.domain.model.Account
 import co.bitfuse.spendwise.domain.model.Category
 import co.bitfuse.spendwise.domain.model.Transaction
+import java.math.BigDecimal
 
 fun Category.toFormOption(): TransactionFormOptionUiModel =
     TransactionFormOptionUiModel(
@@ -32,5 +33,8 @@ fun Transaction.toFormState(
     accounts = accounts,
 )
 
-fun Double.toPlainAmountText(): String =
-    if (this % 1.0 == 0.0) toLong().toString() else toString()
+/** For a form field: 100.00 -> "100", 84.20 -> "84.20" (exact, no "8.42E+1"). */
+fun BigDecimal.toPlainAmountText(): String {
+    val stripped = stripTrailingZeros()
+    return if (stripped.scale() <= 0) stripped.toBigInteger().toString() else toPlainString()
+}

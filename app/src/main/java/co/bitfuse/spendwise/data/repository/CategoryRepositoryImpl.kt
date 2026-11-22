@@ -1,19 +1,37 @@
 package co.bitfuse.spendwise.data.repository
 
 import co.bitfuse.spendwise.core.database.dao.CategoryDao
-import co.bitfuse.spendwise.core.network.FinanceApiService
+import co.bitfuse.spendwise.core.network.SpendWiseApi
+import co.bitfuse.spendwise.core.network.apiCall
+import co.bitfuse.spendwise.data.mapper.toCreateRequest
 import co.bitfuse.spendwise.data.mapper.toDomain
 import co.bitfuse.spendwise.data.mapper.toEntity
+import co.bitfuse.spendwise.data.mapper.toUpdateRequest
 import co.bitfuse.spendwise.domain.model.Category
 import co.bitfuse.spendwise.domain.model.TransactionType
 import co.bitfuse.spendwise.domain.repository.CategoryRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.Json
 
+/**
+ * Phase 8A: the SERVER is the source of truth; Room is the cache.
+ *
+ *   READ    always from Room (works offline, updates the UI via Flow)
+ *   WRITE   server first; on success, put the SERVER'S answer in Room
+ *           (it has the real id, normalized values, timestamps)
+ *   REFRESH download everything, replace the cache in one DB transaction
+ *
+ * If the server says no (409 "in use", 422, no network), the exception's
+ * message reaches the ViewModel's snackbar and Room is left untouched.
+ * The old local "in use" check is gone: the server answers 409 with a
+ * better message ("Category 'Food' is used by 3 transaction(s)...").
+ */
 class CategoryRepositoryImpl @Inject constructor(
     private val categoryDao: CategoryDao,
-    private val apiService: FinanceApiService,
+    private val api: SpendWiseApi,
+    private val json: Json,
 ) : CategoryRepository {
     override fun observeCategories(): Flow<List<Category>> =
         categoryDao.observeCategories().map { entities -> entities.map { it.toDomain() } }
@@ -25,24 +43,23 @@ class CategoryRepositoryImpl @Inject constructor(
         categoryDao.getCategory(id)?.toDomain()
 
     override suspend fun addCategory(category: Category) {
-        categoryDao.insertCategory(category.toEntity())
+        // The id the app generated is ignored: the server creates the real one.
+        val created = apiCall(json) { api.createCategory(category.toCreateRequest()) }
+        categoryDao.insertCategory(created.toEntity())
     }
 
     override suspend fun updateCategory(category: Category) {
-        categoryDao.updateCategory(category.toEntity())
+        val updated = apiCall(json) { api.updateCategory(category.id, category.toUpdateRequest()) }
+        categoryDao.insertCategory(updated.toEntity())
     }
 
     override suspend fun deleteCategory(id: String) {
-        val usageCount = categoryDao.getTransactionUsageCount(id) +
-            categoryDao.getBudgetUsageCount(id) +
-            categoryDao.getRecurringUsageCount(id)
-        require(usageCount == 0) {
-            "Category cannot be deleted while it is in use."
-        }
+        apiCall(json) { api.deleteCategory(id) }
         categoryDao.deleteCategoryById(id)
     }
 
     override suspend fun refreshCategories() {
-        categoryDao.insertCategories(apiService.getCategories().map { it.toEntity() })
+        val categories = apiCall(json) { api.getCategories() }
+        categoryDao.replaceAll(categories.map { it.toEntity() })
     }
 }

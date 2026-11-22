@@ -1,19 +1,19 @@
 package co.bitfuse.spendwise.di
 
+import co.bitfuse.spendwise.data.auth.AuthRepositoryImpl
 import co.bitfuse.spendwise.data.repository.AccountRepositoryImpl
 import co.bitfuse.spendwise.data.repository.BudgetRepositoryImpl
 import co.bitfuse.spendwise.data.repository.CategoryRepositoryImpl
 import co.bitfuse.spendwise.data.repository.DashboardRepositoryImpl
-import co.bitfuse.spendwise.data.repository.DemoDataRepositoryImpl
 import co.bitfuse.spendwise.data.repository.RecurringTransactionRepositoryImpl
 import co.bitfuse.spendwise.data.repository.ReportRepositoryImpl
 import co.bitfuse.spendwise.data.repository.TransactionRepositoryImpl
 import co.bitfuse.spendwise.data.settings.DataStoreSettingsRepository
 import co.bitfuse.spendwise.domain.repository.AccountRepository
+import co.bitfuse.spendwise.domain.repository.AuthRepository
 import co.bitfuse.spendwise.domain.repository.BudgetRepository
 import co.bitfuse.spendwise.domain.repository.CategoryRepository
 import co.bitfuse.spendwise.domain.repository.DashboardRepository
-import co.bitfuse.spendwise.domain.repository.DemoDataRepository
 import co.bitfuse.spendwise.domain.repository.RecurringTransactionRepository
 import co.bitfuse.spendwise.domain.repository.ReportRepository
 import co.bitfuse.spendwise.domain.repository.SettingsRepository
@@ -63,9 +63,9 @@ abstract class RepositoryModule {
     ): RecurringTransactionRepository
 
     @Binds
-    abstract fun bindDemoDataRepository(
-        implementation: DemoDataRepositoryImpl,
-    ): DemoDataRepository
+    abstract fun bindAuthRepository(
+        implementation: AuthRepositoryImpl,
+    ): AuthRepository
 
     @Binds
     @Singleton

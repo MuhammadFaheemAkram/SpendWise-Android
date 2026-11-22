@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import co.bitfuse.spendwise.domain.model.toAmountOrNull
 
 @HiltViewModel
 class AddTransactionViewModel @Inject constructor(
@@ -115,7 +116,8 @@ class AddTransactionViewModel @Inject constructor(
             val transaction = Transaction(
                 id = UUID.randomUUID().toString(),
                 title = state.title.trim(),
-                amount = Money(amount = state.amount.toDouble(), currency = "USD"),
+                // Phase 8A: the currency is the ACCOUNT's (the server ignores this value).
+                amount = Money(amount = requireNotNull(state.amount.toAmountOrNull()), currency = "USD"),
                 type = state.selectedType,
                 categoryId = requireNotNull(state.selectedCategoryId),
                 accountId = requireNotNull(state.selectedAccountId),

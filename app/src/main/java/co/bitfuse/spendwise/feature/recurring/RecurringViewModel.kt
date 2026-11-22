@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import co.bitfuse.spendwise.domain.model.toAmountOrNull
 
 @HiltViewModel
 class RecurringViewModel @Inject constructor(
@@ -134,12 +135,12 @@ class RecurringViewModel @Inject constructor(
     fun saveRecurring() {
         viewModelScope.launch {
             val state = formState.value
-            val amount = state.amount.toDoubleOrNull()
+            val amount = state.amount.toAmountOrNull()
             val titleError = if (state.title.isBlank()) "Enter a title" else null
             val amountError = when {
                 state.amount.isBlank() -> "Enter an amount"
                 amount == null -> "Enter a valid amount"
-                amount <= 0.0 -> "Amount must be greater than zero"
+                amount.signum() <= 0 -> "Amount must be greater than zero"
                 else -> null
             }
             val categoryError = if (state.categoryId == null) "Choose a category" else null

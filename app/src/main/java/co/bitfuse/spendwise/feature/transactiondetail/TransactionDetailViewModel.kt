@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import co.bitfuse.spendwise.domain.model.toAmountOrNull
 
 @HiltViewModel
 class TransactionDetailViewModel @Inject constructor(
@@ -171,7 +172,7 @@ class TransactionDetailViewModel @Inject constructor(
             formState.update { it.copy(isSaving = true) }
             val updated = current.copy(
                 title = state.title.trim(),
-                amount = Money(amount = state.amount.toDouble(), currency = current.amount.currency),
+                amount = Money(amount = requireNotNull(state.amount.toAmountOrNull()), currency = current.amount.currency),
                 type = state.selectedType,
                 categoryId = requireNotNull(state.selectedCategoryId),
                 accountId = requireNotNull(state.selectedAccountId),

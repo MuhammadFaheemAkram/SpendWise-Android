@@ -6,6 +6,7 @@ import co.bitfuse.spendwise.domain.model.TransactionSortOption
 import co.bitfuse.spendwise.domain.model.TransactionType
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.math.BigDecimal
 
 class TransactionUseCasesTest {
     private val searchTransactionsUseCase = SearchTransactionsUseCase()
@@ -92,7 +93,7 @@ class TransactionUseCasesTest {
     ): Transaction = Transaction(
         id = id,
         title = title,
-        amount = Money(amount = amount, currency = "USD"),
+        amount = Money(amount = BigDecimal.valueOf(amount), currency = "USD"),
         type = type,
         categoryId = categoryId,
         accountId = accountId,

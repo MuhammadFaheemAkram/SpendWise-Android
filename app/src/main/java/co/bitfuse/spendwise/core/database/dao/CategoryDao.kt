@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import co.bitfuse.spendwise.core.database.entity.CategoryEntity
 import kotlinx.coroutines.flow.Flow
@@ -42,4 +43,16 @@ interface CategoryDao {
 
     @Query("DELETE FROM categories")
     suspend fun deleteAll()
+
+    /**
+     * Phase 8: make the cache match the server EXACTLY: delete everything,
+     * then insert the fresh list, in ONE database transaction. Observers
+     * (Flows) see the old list or the new one, never an empty moment.
+     * A plain REPLACE upsert would never remove rows deleted on the server.
+     */
+    @Transaction
+    suspend fun replaceAll(categories: List<CategoryEntity>) {
+        deleteAll()
+        insertCategories(categories)
+    }
 }

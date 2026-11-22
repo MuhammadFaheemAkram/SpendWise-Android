@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Paid
 import androidx.compose.material.icons.outlined.Savings
@@ -74,19 +74,19 @@ fun SettingsScreen(
             onNotificationsChanged = viewModel::setNotifications,
             onDecreaseBudgetStartDay = viewModel::decreaseBudgetStartDay,
             onIncreaseBudgetStartDay = viewModel::increaseBudgetStartDay,
-            onResetDemoData = viewModel::requestResetDemoData,
+            onLogout = viewModel::requestLogout,
             modifier = Modifier.padding(innerPadding),
         )
     }
 
-    if (uiState.showResetConfirmation) {
+    if (uiState.showLogoutConfirmation) {
         ConfirmationDialog(
-            title = "Reset demo data",
-            message = "This replaces local transactions, budgets, categories, accounts, and recurring transactions with the demo dataset.",
-            confirmLabel = "Reset",
+            title = "Log out",
+            message = "You'll need your email and password to log in again. Data saved on this phone is removed; everything stays safe on the server.",
+            confirmLabel = "Log out",
             dismissLabel = "Cancel",
-            onConfirm = viewModel::confirmResetDemoData,
-            onDismiss = viewModel::dismissResetConfirmation,
+            onConfirm = viewModel::confirmLogout,
+            onDismiss = viewModel::dismissLogoutConfirmation,
         )
     }
 }
@@ -100,7 +100,7 @@ fun SettingsContent(
     onNotificationsChanged: (Boolean) -> Unit,
     onDecreaseBudgetStartDay: () -> Unit,
     onIncreaseBudgetStartDay: () -> Unit,
-    onResetDemoData: () -> Unit,
+    onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (uiState.errorMessage != null) {
@@ -193,15 +193,15 @@ fun SettingsContent(
 
         item {
             PreferenceCard(
-                title = "Demo data",
-                subtitle = if (uiState.demoDataInitialized) "Demo seed is initialized" else "Demo seed will initialize on demand",
-                icon = Icons.Outlined.DeleteSweep,
+                title = "Account",
+                subtitle = "Signed in to the SpendWise server",
+                icon = Icons.AutoMirrored.Outlined.Logout,
             ) {
                 SpendWiseButton(
-                    text = "Reset demo data",
-                    onClick = onResetDemoData,
+                    text = "Log out",
+                    onClick = onLogout,
                     modifier = Modifier.fillMaxWidth(),
-                    isLoading = uiState.isResettingDemoData,
+                    isLoading = uiState.isLoggingOut,
                 )
             }
         }

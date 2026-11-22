@@ -1,25 +1,17 @@
 package co.bitfuse.spendwise.data.mapper
 
 import co.bitfuse.spendwise.core.database.entity.BudgetEntity
-import co.bitfuse.spendwise.data.budget.BudgetDto
 import co.bitfuse.spendwise.domain.model.Budget
 import co.bitfuse.spendwise.domain.model.Money
 
-fun BudgetDto.toEntity(): BudgetEntity = BudgetEntity(
-    id = id,
-    categoryId = categoryId,
-    month = month,
-    limitAmount = limitAmount,
-    spentAmount = spentAmount,
-    currency = currency,
-)
+// Phase 8A: budgets are still stored only on the phone (Phase 8B moves them to the API).
 
 fun BudgetEntity.toDomain(): Budget = Budget(
     id = id,
     categoryId = categoryId,
     month = month,
-    limit = Money(amount = limitAmount, currency = currency),
-    spent = Money(amount = spentAmount, currency = currency),
+    limit = Money(limitAmount, currency),
+    spent = Money(spentAmount, currency),
 )
 
 fun Budget.toEntity(): BudgetEntity = BudgetEntity(

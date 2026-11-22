@@ -1,7 +1,6 @@
 package co.bitfuse.spendwise.data.repository
 
 import co.bitfuse.spendwise.core.database.dao.RecurringTransactionDao
-import co.bitfuse.spendwise.core.network.FinanceApiService
 import co.bitfuse.spendwise.data.mapper.toDomain
 import co.bitfuse.spendwise.data.mapper.toEntity
 import co.bitfuse.spendwise.domain.model.RecurringTransaction
@@ -12,8 +11,6 @@ import kotlinx.coroutines.flow.map
 
 class RecurringTransactionRepositoryImpl @Inject constructor(
     private val recurringTransactionDao: RecurringTransactionDao,
-    private val apiService: FinanceApiService,
-    private val demoDataSeeder: DemoDataSeeder,
 ) : RecurringTransactionRepository {
     override fun observeRecurringTransactions(): Flow<List<RecurringTransaction>> =
         recurringTransactionDao.observeRecurringTransactions().map { entities -> entities.map { it.toDomain() } }
@@ -37,9 +34,8 @@ class RecurringTransactionRepositoryImpl @Inject constructor(
     }
 
     override suspend fun refreshRecurringTransactions() {
-        demoDataSeeder.seedIfNeeded()
-        recurringTransactionDao.insertRecurringTransactions(
-            apiService.getRecurringTransactions().map { it.toEntity() },
-        )
+        // Phase 8A: recurring rules are stored only on this phone for now.
+        // Phase 8B wires them to /recurring-transactions, where the server's
+        // scheduler creates the real transactions.
     }
 }

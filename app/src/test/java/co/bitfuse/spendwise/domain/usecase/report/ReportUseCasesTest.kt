@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.math.BigDecimal
 
 class ReportUseCasesTest {
     @Test
@@ -22,9 +23,9 @@ class ReportUseCasesTest {
         val report = useCase("2026-06").first()
 
         assertEquals("2026-06", report.month)
-        assertEquals(4_000.0, report.totalIncome.amount, 0.0)
-        assertEquals(950.0, report.totalExpense.amount, 0.0)
-        assertEquals(3_050.0, report.netBalance.amount, 0.0)
+        assertEquals(BigDecimal("4000.00"), report.totalIncome.amount)
+        assertEquals(BigDecimal("950.00"), report.totalExpense.amount)
+        assertEquals(BigDecimal("3050.00"), report.netBalance.amount)
         assertEquals("Food", report.topSpendingCategory?.categoryName)
         assertEquals("rent", report.highestTransaction?.id)
     }
@@ -36,8 +37,8 @@ class ReportUseCasesTest {
 
         val totals = useCase("2026-06").first()
 
-        assertEquals(4_000.0, totals.first.amount, 0.0)
-        assertEquals(950.0, totals.second.amount, 0.0)
+        assertEquals(BigDecimal("4000.00"), totals.first.amount)
+        assertEquals(BigDecimal("950.00"), totals.second.amount)
     }
 
     @Test
@@ -48,7 +49,7 @@ class ReportUseCasesTest {
         val spending = useCase("2026-06").first()
 
         assertEquals(listOf("Food", "Bills"), spending.map { it.categoryName })
-        assertEquals(500.0, spending.first().amount.amount, 0.0)
+        assertEquals(BigDecimal("500.00"), spending.first().amount.amount)
     }
 
     private class FakeReportRepository : ReportRepository {
@@ -56,29 +57,29 @@ class ReportUseCasesTest {
             CategorySpending(
                 categoryId = "cat-food",
                 categoryName = "Food",
-                amount = Money(amount = 500.0, currency = "USD"),
+                amount = Money(amount = BigDecimal("500.00"), currency = "USD"),
                 colorHex = "#2F855A",
             ),
             CategorySpending(
                 categoryId = "cat-bills",
                 categoryName = "Bills",
-                amount = Money(amount = 450.0, currency = "USD"),
+                amount = Money(amount = BigDecimal("450.00"), currency = "USD"),
                 colorHex = "#B45309",
             ),
         )
-        private val income = Money(amount = 4_000.0, currency = "USD")
-        private val expense = Money(amount = 950.0, currency = "USD")
+        private val income = Money(amount = BigDecimal("4000.00"), currency = "USD")
+        private val expense = Money(amount = BigDecimal("950.00"), currency = "USD")
         private val report = MonthlyReport(
             month = "2026-06",
             totalIncome = income,
             totalExpense = expense,
-            netBalance = Money(amount = 3_050.0, currency = "USD"),
+            netBalance = Money(amount = BigDecimal("3050.00"), currency = "USD"),
             spendingByCategory = spending,
             topSpendingCategory = spending.first(),
             highestTransaction = Transaction(
                 id = "rent",
                 title = "Rent",
-                amount = Money(amount = 900.0, currency = "USD"),
+                amount = Money(amount = BigDecimal("900.00"), currency = "USD"),
                 type = TransactionType.EXPENSE,
                 categoryId = "cat-bills",
                 accountId = "acct-bank",

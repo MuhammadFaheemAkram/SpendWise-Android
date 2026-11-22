@@ -5,9 +5,8 @@ data class SettingsUiState(
     val darkModeEnabled: Boolean = false,
     val notificationsEnabled: Boolean = true,
     val monthlyBudgetStartDay: Int = 1,
-    val demoDataInitialized: Boolean = false,
-    val isResettingDemoData: Boolean = false,
-    val showResetConfirmation: Boolean = false,
+    val isLoggingOut: Boolean = false,
+    val showLogoutConfirmation: Boolean = false,
     val errorMessage: String? = null,
 )
 

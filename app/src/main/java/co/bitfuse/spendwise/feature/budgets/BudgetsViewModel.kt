@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import co.bitfuse.spendwise.domain.model.toAmountOrNull
 
 @HiltViewModel
 class BudgetsViewModel @Inject constructor(
@@ -163,12 +164,12 @@ class BudgetsViewModel @Inject constructor(
     fun saveBudget() {
         viewModelScope.launch {
             val form = formState.value
-            val limit = form.limit.toDoubleOrNull()
+            val limit = form.limit.toAmountOrNull()
             val categoryError = if (form.selectedCategoryId == null) "Choose a category" else null
             val limitError = when {
                 form.limit.isBlank() -> "Enter a budget limit"
                 limit == null -> "Enter a valid amount"
-                limit <= 0.0 -> "Budget must be greater than zero"
+                limit.signum() <= 0 -> "Budget must be greater than zero"
                 else -> null
             }
 
